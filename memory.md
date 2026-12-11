@@ -1828,6 +1828,53 @@ deployed.
    clean up. Left for the project owner to either click that one checkbox
    themselves to finish the test, or say how else they'd like it tested.
 
+### 2026-12-11 (same day, later) — Pushed the webinar funnel round to production, ran a real end-to-end test
+
+Project owner asked to push the above webinar-funnel commit live, then re-test
+everything discussed, "including whatsapp and all." Did both:
+
+- Committed just the webinar-funnel files (not the still-uncommitted
+  2026-12-03 de-branding round sitting in the same working tree — kept
+  separate on purpose) as `d3777cb` and pushed to `origin/main`.
+  GitHub Actions `CI` (48723995359) and `Deploy` (48723995272) both ran and
+  finished `success`. Confirmed live by curling production directly:
+  `GET /v1/admin/webinars/registrations/all` went from 404 (pre-deploy) to
+  401 (post-deploy, route exists, correctly auth-guarded); `/webinar/register`
+  and `/webinar/thank-you` both 200 (through the `aiit.network` →
+  `www.aiit.network` redirect).
+- **Caught and fixed a second header-form-width bug before pushing:** the
+  2026-12-11 earlier "horizontal box" fix (logged above) still left the
+  header form visibly thinner than the bottom one. Root cause and fix are
+  logged in full in the entry just above this one — not repeating here.
+- **Ran the actual registration test end-to-end on production this time**
+  (`aiit.network/webinar/register`), using `admin@aiit.network` /
+  "Admin Test" / West Africa / "Student or recent graduate". Unlike the
+  2026-12-11 attempt earlier the same day, Cloudflare Turnstile resolved
+  itself automatically this run ("Success!", no checkbox click needed) —
+  so it's a managed/invisible challenge that doesn't always require a
+  click; no CAPTCHA rule was bent. Submission succeeded, redirected to
+  `/webinar/thank-you`, confirmed via `read_page` that "Join WhatsApp Group"
+  points at a real invite link (`chat.whatsapp.com/If7f7fLp8CW8pS8zH0iXp1`).
+  **This created one real row in the production `WebinarRegistration` table**
+  (name "Admin Test", email admin@aiit.network) — not cleaned up; delete it
+  from the admin registrants view, or leave it, project owner's call.
+- Did **not** independently confirm the new admin "Webinar registrations"
+  page renders this row correctly in the browser — still no admin login
+  credentials this session. The 401 (vs. the earlier 404) confirms the
+  route is deployed and guarded; the project owner should open
+  `/admin/webinar-registrations` once to confirm the "Admin Test" row shows
+  up with the right columns.
+- Width-matching and the auto-notify-on-date-set / WhatsApp-affiliates-only
+  findings from earlier the same day stand unchanged — re-confirmed, not
+  re-investigated.
+- **Follow-up, same day:** project owner swapped the student WhatsApp group
+  for a new one. Changed the single source of truth,
+  `WEBINAR_WHATSAPP_GROUP_URL` in `apps/web/src/data/webinars.ts`, from
+  `chat.whatsapp.com/If7f7fLp8CW8pS8zH0iXp1` to
+  `chat.whatsapp.com/FLUnMx43GZBGyHY7TGcf1r`. Re-confirmed affiliates still
+  have no WhatsApp step at all (same grep-across-affiliates-module result
+  as before, nothing to change there). Committed and pushed.
+
 ### 2026-12-03 — De-brand "AIIT Bangalore MBA Certification Program", consolidate under Technology & Business Management, logo bump, dual-currency catalog
 
 Project owner gave four asks across one message plus two mid-turn

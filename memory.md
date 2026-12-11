@@ -201,9 +201,11 @@ only reachable by direct URL now) · `/why-join`
 · `/aiit-blueprint` · `/affiliate` (public application form) · `/r/:slug` (referral
 redirect → `/register`, changed 2026-10-14 from `/` so the click is visibly attributed
 on the registration page, not just silently stored — see §15) ·
-`/mba-certification-program` (new, 2026-11-15 — `MbaProgramPage.tsx`, the AIIT
-Bangalore MBA Certification Program's 3-course picker + promo-code bundle
-checkout, see §5/§12) · `/privacy-policy` ·
+`/mba-certification-program` (built 2026-11-15 — `MbaProgramPage.tsx`, a
+3-course picker + promo-code bundle checkout; URL/slug deliberately kept
+unchanged by the 2026-12-03 de-branding pass since it's presumably already
+distributed to the contracting college, but its visible copy no longer names
+Bangalore or "MBA" — see §5/§11/§12) · `/privacy-policy` ·
 `/terms` · `*` → `NotFoundPage`.
 
 ### Auth
@@ -353,7 +355,8 @@ session · ⚠️ partial/known gap · ❌ not built.
 
 | Feature | Status | Key files | Notes |
 |---|---|---|---|
-| **AIIT Bangalore MBA Certification Program: promo-code bundle checkout** (new, 2026-11-15) | 🟡 build/test-verified, not live-verified | `apps/api/prisma/schema.prisma` (`PromoCode` model, `Order.promoCodeId`, migration `20261115000001_promo_codes`), 3 new `Course` rows (migration `20261115000000_mba_certification_courses` + `seed-data/courses.ts`), `apps/api/src/modules/payments/promo-codes/{promo-codes.service,promo-codes.controller}.ts`, `apps/api/src/modules/payments/payments.service.ts` (`createPendingBundleOrder`/`findAllByProviderRef`/`attachProviderRefMany`), `apps/api/src/modules/payments/razorpay/{razorpay-checkout.controller,razorpay-webhook.controller}.ts`, `apps/api/src/modules/admin/admin-promo-codes.{controller,service}.ts`, `packages/shared/src/payment.ts`, `apps/web/src/pages/MbaProgramPage.tsx`, `apps/web/src/pages/admin/AdminPromoCodesPage.tsx`, `apps/web/src/lib/razorpayCheckout.ts` (`openRazorpayBundleCheckout`) | Three new MBA courses (Applied AI for Markets & Finance, Zoho CRM Professional Certification, Strategic Lead Generation & Growth Marketing — from `AIIT_Bangalore_MBA_Certification_Program.pdf`) list at the normal $150 catalogue price (live-converted per-currency, same `CurrencyService` as every other course). A new, separate **INR/Razorpay-only** promo-code mechanism lets a student pick 1-3 of those 3 courses in one checkout and pay a fixed rupee price instead: ₹11,000/course for 1-2, ₹7,000/course only once all 3 are selected together — these are absolute INR overrides, never currency-converted. `PromoCode.courseIds`/`singlePriceCents`/`bundlePriceCents`/`maxRedemptions`/`active`, admin-generated/viewed only (`admin/promo-codes`, never on any public route or response). **Redemption counting is the subtle part**: it counts distinct successful checkouts (`Order.groupBy(['providerRef'])` where `status: 'paid'`), not raw `Order` rows — a 3-course bundle purchase is one redemption against the cap, not three, and a code typed in but never paid consumes nothing. The cap is enforced inside the same DB transaction that creates the bundle's `Order` rows (`PaymentsService.createPendingBundleOrder`), not at the earlier preview call, so two students racing for the last slot can't both win. Required widening `Order`'s unique index from `[provider, providerRef]` to `[provider, providerRef, courseId]` so several `Order` rows (one per bundled course) can share one Razorpay `providerRef` — this is the one schema change with a small ripple into existing code: `PaymentsService.findByProviderRef()` now uses `findFirst` instead of `findUnique` (behavior-identical for every existing single-course call site), and `RazorpayWebhookController.handle()` was generalized to fan out over every `Order` sharing a `providerRef` instead of assuming exactly one. PayPal/Paystack are completely untouched — new `orders/bundle` + `orders/bundle/:id/verify` routes exist only on `RazorpayCheckoutController`. Public preview endpoint (`POST /payment-promos/preview`) lets the frontend show the real server-computed price before opening the Razorpay modal, without ever computing a discount itself. Courses were added via the project's existing seed+migration convention (no admin "create course" UI exists — confirmed, see `courses.service.ts`'s own "no write path" comment), reusing the `IT Business Management`/`Digital Marketing` `course_categories` rows from `20260919010000_course_catalogue_taxonomy` rather than creating new ones. Each course's `image` initially shipped as a Plate procedural motif key (`strata`/`horizon`/`field`, no real photo asset existed yet); later the same day the project owner supplied real cover banners (pasted into the repo root), which were converted (`sharp`, PNG→JPEG, resized to 1600px wide, ~235-280KB each — matching the existing `apps/web/public/assets/courses/*.jpg` convention) and placed at `apps/web/public/assets/courses/{applied-ai-for-markets-and-finance,zoho-crm-professional-certification,strategic-lead-generation-and-growth-marketing}.jpg`. Both consuming components (`CourseCard.tsx`, `CourseDetailPage.tsx`) already render `course.image` via `<Plate fit="contain">`, so the real 4:3 banners display with zero cropping, no component change needed. Since `20261115000000_mba_certification_courses` had already been applied to production by then, the image swap landed as its own follow-up migration (`20261115000002_mba_course_cover_images`, plain `UPDATE courses SET image = ...`) rather than editing the already-applied one in place. The source `AIIT_Bangalore_MBA_Certification_Program.pdf` was removed from the repo (and the root-level `image.png` scratch file deleted) once the courses were fully built from it, at the project owner's explicit request. **The 3 images were corrected again the same day** — the first conversion kept their native 4:3 instead of the 16:9 every other course image uses, so they rendered edge-to-edge in the catalogue grid instead of the consistent letterboxed look; rebuilt at 1600×900 with a blurred pillarbox of the same artwork (`sharp`, no cropping, nothing lost) to match. A broader "--" sweep (one that this time covers seed data and migrations, not just app source) also found 6 courses whose `summary`/`description` still had a literal double-hyphen — fixed in `seed-data/courses.ts` plus a follow-up migration (`20261115000003_course_copy_punctuation_fix`) for the rows already in production. **`PromoCodesService.priceCheckout()` was later fully replaced by `priceCart()`** (2026-11-16, see the new Course cart row below) — everything in this row describing `priceCheckout` now describes `priceCart`'s single-code-against-a-fixed-course-set behavior, which is still exactly how `MbaProgramPage.tsx` uses it. **Verification performed**: `tsc --noEmit` + `eslint` clean in all three workspaces; full API Jest suite green (70 suites/~600 tests including new specs for `PromoCodesService`, `PaymentsService`'s bundle methods, `RazorpayCheckoutController`'s bundle routes, `AdminPromoCodesService`); both production builds succeed. **Committed and pushed, `CI`+`Deploy` confirmed green** for the main round (`002af5f`); the image-swap follow-up is committed in the same session (see §15). **Not yet done**: no live Razorpay test purchase has been run yet at any price tier — see §12. Intake-year copy also fixed this round (`announcements.ts`/`EnrollmentPopup.tsx`, "2026 intake" → "2027 intake" — the only 2 user-facing spots that said it). |
+| **AIIT Bangalore MBA Certification Program: promo-code bundle checkout** (new, 2026-11-15) | 🟡 build/test-verified, not live-verified | `apps/api/prisma/schema.prisma` (`PromoCode` model, `Order.promoCodeId`, migration `20261115000001_promo_codes`), 3 new `Course` rows (migration `20261115000000_mba_certification_courses` + `seed-data/courses.ts`), `apps/api/src/modules/payments/promo-codes/{promo-codes.service,promo-codes.controller}.ts`, `apps/api/src/modules/payments/payments.service.ts` (`createPendingBundleOrder`/`findAllByProviderRef`/`attachProviderRefMany`), `apps/api/src/modules/payments/razorpay/{razorpay-checkout.controller,razorpay-webhook.controller}.ts`, `apps/api/src/modules/admin/admin-promo-codes.{controller,service}.ts`, `packages/shared/src/payment.ts`, `apps/web/src/pages/MbaProgramPage.tsx`, `apps/web/src/pages/admin/AdminPromoCodesPage.tsx`, `apps/web/src/lib/razorpayCheckout.ts` (`openRazorpayBundleCheckout`) | Three new MBA courses (Applied AI for Markets & Finance, Zoho CRM Professional Certification, Strategic Lead Generation & Growth Marketing — from `AIIT_Bangalore_MBA_Certification_Program.pdf`) list at the normal $150 catalogue price (live-converted per-currency, same `CurrencyService` as every other course). A new, separate **INR/Razorpay-only** promo-code mechanism lets a student pick 1-3 of those 3 courses in one checkout and pay a fixed rupee price instead: ₹11,000/course for 1-2, ₹7,000/course only once all 3 are selected together — these are absolute INR overrides, never currency-converted. `PromoCode.courseIds`/`singlePriceCents`/`bundlePriceCents`/`maxRedemptions`/`active`, admin-generated/viewed only (`admin/promo-codes`, never on any public route or response). **Redemption counting is the subtle part**: it counts distinct successful checkouts (`Order.groupBy(['providerRef'])` where `status: 'paid'`), not raw `Order` rows — a 3-course bundle purchase is one redemption against the cap, not three, and a code typed in but never paid consumes nothing. The cap is enforced inside the same DB transaction that creates the bundle's `Order` rows (`PaymentsService.createPendingBundleOrder`), not at the earlier preview call, so two students racing for the last slot can't both win. Required widening `Order`'s unique index from `[provider, providerRef]` to `[provider, providerRef, courseId]` so several `Order` rows (one per bundled course) can share one Razorpay `providerRef` — this is the one schema change with a small ripple into existing code: `PaymentsService.findByProviderRef()` now uses `findFirst` instead of `findUnique` (behavior-identical for every existing single-course call site), and `RazorpayWebhookController.handle()` was generalized to fan out over every `Order` sharing a `providerRef` instead of assuming exactly one. PayPal/Paystack are completely untouched — new `orders/bundle` + `orders/bundle/:id/verify` routes exist only on `RazorpayCheckoutController`. Public preview endpoint (`POST /payment-promos/preview`) lets the frontend show the real server-computed price before opening the Razorpay modal, without ever computing a discount itself. Courses were added via the project's existing seed+migration convention (no admin "create course" UI exists — confirmed, see `courses.service.ts`'s own "no write path" comment), reusing the `IT Business Management`/`Digital Marketing` `course_categories` rows from `20260919010000_course_catalogue_taxonomy` rather than creating new ones. Each course's `image` initially shipped as a Plate procedural motif key (`strata`/`horizon`/`field`, no real photo asset existed yet); later the same day the project owner supplied real cover banners (pasted into the repo root), which were converted (`sharp`, PNG→JPEG, resized to 1600px wide, ~235-280KB each — matching the existing `apps/web/public/assets/courses/*.jpg` convention) and placed at `apps/web/public/assets/courses/{applied-ai-for-markets-and-finance,zoho-crm-professional-certification,strategic-lead-generation-and-growth-marketing}.jpg`. Both consuming components (`CourseCard.tsx`, `CourseDetailPage.tsx`) already render `course.image` via `<Plate fit="contain">`, so the real 4:3 banners display with zero cropping, no component change needed. Since `20261115000000_mba_certification_courses` had already been applied to production by then, the image swap landed as its own follow-up migration (`20261115000002_mba_course_cover_images`, plain `UPDATE courses SET image = ...`) rather than editing the already-applied one in place. The source `AIIT_Bangalore_MBA_Certification_Program.pdf` was removed from the repo (and the root-level `image.png` scratch file deleted) once the courses were fully built from it, at the project owner's explicit request. **The 3 images were corrected again the same day** — the first conversion kept their native 4:3 instead of the 16:9 every other course image uses, so they rendered edge-to-edge in the catalogue grid instead of the consistent letterboxed look; rebuilt at 1600×900 with a blurred pillarbox of the same artwork (`sharp`, no cropping, nothing lost) to match. A broader "--" sweep (one that this time covers seed data and migrations, not just app source) also found 6 courses whose `summary`/`description` still had a literal double-hyphen — fixed in `seed-data/courses.ts` plus a follow-up migration (`20261115000003_course_copy_punctuation_fix`) for the rows already in production. **`PromoCodesService.priceCheckout()` was later fully replaced by `priceCart()`** (2026-11-16, see the new Course cart row below) — everything in this row describing `priceCheckout` now describes `priceCart`'s single-code-against-a-fixed-course-set behavior, which is still exactly how `MbaProgramPage.tsx` uses it. **Verification performed**: `tsc --noEmit` + `eslint` clean in all three workspaces; full API Jest suite green (70 suites/~600 tests including new specs for `PromoCodesService`, `PaymentsService`'s bundle methods, `RazorpayCheckoutController`'s bundle routes, `AdminPromoCodesService`); both production builds succeed. **Committed and pushed, `CI`+`Deploy` confirmed green** for the main round (`002af5f`); the image-swap follow-up is committed in the same session (see §15). **Not yet done**: no live Razorpay test purchase has been run yet at any price tier — see §12. Intake-year copy also fixed this round (`announcements.ts`/`EnrollmentPopup.tsx`, "2026 intake" → "2027 intake" — the only 2 user-facing spots that said it). **Superseded 2026-12-03**: this row's "AIIT Bangalore MBA Certification Program" framing is now historical only — see the de-branding row directly below and §11's top entry. The 3 courses are now publicly presented as ordinary "Technology & Business Management" catalogue courses with no Bangalore/MBA mention anywhere public; only the backend `PromoCode` bundle-checkout mechanism (this row's actual subject) still exists, unrenamed, to fulfil the real contract. |
+| **De-branding: "AIIT Bangalore MBA Certification Program" → generic "Technology & Business Management" courses** (2026-12-03) | 🟡 website+flyer+prospectus done and build/lint-verified; DB migration file written but **not yet run** against any database | `apps/web/src/pages/MbaProgramPage.tsx` (copy only, route/slug/logic untouched), `apps/api/prisma/seed-data/courses.ts`, `apps/api/src/modules/quill/quill-general-facts.data.ts` (reply text only, match pattern untouched), `apps/api/prisma/schema.prisma` (comment only), new migration `apps/api/prisma/migrations/20261203000000_genericize_mba_courses_round2/migration.sql` (**written, not applied**), `marketing-materials/01-flyer/flyer.html`, `marketing-materials/assets/brand.css`, `marketing-materials/02-catalog-prospectus/prospectus.html` + new `prospectus-inr.html` | **Business context**: a Bangalore college contracted AIIT to certify its own students against 3 existing AIIT courses (Applied AI for Markets & Finance, CRM Professional Certification, Strategic Lead Generation & Growth Marketing); that contract does not make these 3 courses exclusive to that college or to "MBA"/"first-year MBA" students — they are ordinary AIIT catalogue courses open to everyone, so all public branding naming Bangalore or "MBA Certification Program" had to come out, while the actual contract-fulfilment mechanism (the `/mba-certification-program` promo-code bundle checkout) stays functionally intact and unrenamed since its URL is almost certainly already distributed to the college. **Category consolidation**: all 3 courses now sit under "Technology & Business Management" (`course_categories` row "IT Business Management", `catalogue_category: 'technology-management-business'`) — `strategic-lead-generation-and-growth-marketing` moved out of Digital Marketing to join the other two. **Website**: `MbaProgramPage.tsx`'s `Seo`/`PageBanner` copy de-Bangalored (route path, `MBA_COURSE_SLUGS`, Razorpay bundle logic, promo-code flow all untouched); Quill's MBA-pattern reply rewritten to the generic framing (its regex trigger, which still matches "bangalore mba" so visitors asking that phrase still get a correct answer, is untouched); seed-data summary/description/requirements/audience genericized to match the CRM course sibling's earlier (`20261122000000`) treatment. A follow-up migration mirrors the seed-data change for production rows but **has not been run** — next session must apply it (or confirm the project owner ran it) before this is live. **Logo size bump** (unrelated ask, same round): website header logo 38px→50px (`header.css`, scoped to `.site-header__brand .aiit-logo` only, not the shared base class used by portal/admin/instructor/affiliate shells); flyer and prospectus logos enlarged similarly across all their logo spots (cover, running-head, back-cover mark, flyer page-2 lockup). **Prospectus restructuring**: removed the dedicated 4-page "MBA Spotlight" section (old pages 7-10: an intro page + 3 full `.course-profile` detail pages, each tagged "AIIT Bangalore MBA Certification Program" in its running-head) entirely; the 3 courses now appear as ordinary compact `.course-card` entries (same format as all other 12 catalogue courses — deliberate equal-treatment choice) on a new "Track 04, continued" page inserted after the existing Track 04 page. Total page count 17→14. Every `page-num` footer and the TOC were renumbered/re-described to match; the "(MBA Program)" price-table suffixes and a public "ask about MBA bundle pricing" solicitation sentence were removed. **Dual-currency catalog** (new ask, same round): `prospectus-inr.html` is a full duplicate of `prospectus.html` with every `$` price token replaced by an INR equivalent at an indicative ≈₹92/$1 rate (looked up live, since no static USD→INR rate exists anywhere in the codebase — `CurrencyService` only does live-fetched rates with a 24h cache, no hardcoded fallback), rounded to clean ₹100 steps; a disclaimer naming the rate and noting real checkout happens at the live rate was added to its payment-options note, and its cover/`<title>` tag "INR Pricing" to distinguish it from the USD original. Both PDFs rebuilt and every page visually QA'd via headless-Chrome-print + PyMuPDF render (no overflow/clipping on any of the 14 pages in either currency variant, including the new continuation page and the price table, which has the longest price strings). **The contract source document itself, `mba-certification-program/AIIT_Bangalore_MBA_Certification_Program.pdf`, was explicitly excluded from all of this and was never opened, read, or modified** (confirmed via its unchanged mtime). Neither `marketing-materials/` nor `mba-certification-program/` are tracked by git (`.gitignore`), so the PDF rebuilds have no git footprint; the website/API source edits are uncommitted as of this session's end. **Not yet done**: the migration has not been applied to any database; no commit/push has been made (none was requested). |
 | **Admin course editor** (new, 2026-11-23) | ✅ verified live this session | `apps/web/src/pages/admin/{AdminCourseEditorPage,FilePickerButton}.tsx`, `apps/api/src/modules/admin/{admin-courses.service,admin-courses.controller}.ts`, `apps/api/src/modules/admin/dto/admin-course.dto.ts`, `apps/api/src/modules/courses/catalogue.mappers.ts` (`unmapLevel`/`unmapBadge`), `packages/shared/src/catalogue.ts` (`CourseInput`/`AdminCourseDetail`/`CourseImageUploadResult`) | Full create/edit/soft-delete UI at `/admin/courses/new`/`/admin/courses/:id`, replacing the seed/migration-only course creation the 2026-11-15 MBA row below describes (that constraint is now historical, not current). Cover images validated at exactly 1600x900px (`image-size` package), client- and server-side; wrong-sized images are rejected, never resized/cropped. `instructorId` deliberately excluded from this form — instructor assignment stays on the separate `CourseInstructor` join-table UI (`AdminCoursesPage.tsx`) so saving course content can never silently clear an assignment. No new payment-integration code was needed: price/currency flow through the same provider-agnostic checkout path every course already uses. **Live-tested end to end**: created a throwaway course, confirmed the dimension check rejects a wrong-sized image with the exact pixel size named in the error and accepts a correct one, confirmed the published course shows correctly on the public catalogue with all 4 payment-gateway cards, then deleted it and confirmed the real API 404s it afterward. |
 | **Bulk certificate issuance** (new, 2026-11-23) | ✅ verified live this session (read path only — see note) | `apps/web/src/pages/admin/AdminCertificatesPage.tsx` (`BulkIssuePanel`), `apps/api/src/modules/certificates/certificates.service.ts` (`eligibleForCourse`/`issueBulk`), `apps/api/src/modules/certificates/course-certificates.controller.ts`, `apps/api/src/modules/certificates/dto/bulk-issue-certificates.dto.ts`, `packages/shared/src/certificate.ts` (`CertificateEligibleStudent`/`BulkIssueCertificatesResult`) | New panel at the top of the Certificates admin page: pick a course, see everyone actively enrolled who doesn't already hold a certificate, multi-select (with "select all"), issue to everyone selected in one request. Each learner is issued independently — one already-certified or nameless learner in the batch doesn't block the rest; the response reports per-learner `issued`/`skipped` (with a reason). The pre-existing one-at-a-time flow in `AdminStudentsPage.tsx`'s drawer is untouched. **Verified via 32 Jest cases plus a live read-path check** (a real course's roster correctly excluded an already-certified learner) — the actual "Issue to N selected" click was deliberately never run against real enrolled students this session, since unlike the course-editor's throwaway test course, issuing a real certificate notifies a real learner and isn't easily undone. Whoever wants a live write-path test next: use a disposable test course + a throwaway enrolled account. |
 | **Webinar popup split from the general enrollment popup** (new, 2026-11-23) | ✅ verified live this session | `apps/web/src/components/common/{EnrollmentPopup,WebinarEnrollmentPopup}.tsx`, `enrollment-popup.css`, `apps/web/public/assets/popups/aiit-webinar-registration.webp` | `/webinar` now shows its own popup (new artwork, the project owner's own supplied image) whose "Register Now" hotspot redirects to `/webinar#register`. `EnrollmentPopup` (the general "Enroll Now" one) was reverted from an earlier round's webinar-only scoping back to a skip-list that now also excludes `/webinar`, so the two never compete — "Enroll Now" still routes to `/register`, unchanged. Both share `enrollment-popup.css`'s generic classes; only the hotspot's vertical position differs per artwork (`.enroll-pop__hotspot--webinar`). Live-verified both popups and the register-now click-through/scroll. |
@@ -761,6 +764,157 @@ round's commits.
 ---
 
 ## 11. Current development position
+
+**Last completed objective (2026-12-11): diagnose a marketer-reported
+webinar-funnel conversion failure (400 ad views, 0 registrations) and
+restructure the `/webinar` registration flow per a project-owner/marketer
+meeting decision — add a header-visible form, keep the existing bottom
+form, and send every "Reserve my seat"/"Register" CTA to a new dedicated
+`/webinar/register` page instead of an in-page `#register` anchor scroll.**
+
+- **Diagnosis given (not independently confirmed against the Render dashboard
+  — that's outside this session's access per the browser-automation-scope
+  memory)**: `WebinarPage.tsx` blocked its entire render behind one
+  `useApiFetch('/webinars')` call (nothing but "Loading…" until it resolves).
+  `apps/api` runs on Render (see §3's hosting row). If that service is on
+  Render's free tier, it spins down after ~15 min idle and cold-starts in
+  30-60s on the next request — a plausible explanation for an ad-driven burst
+  of first-time visitors bouncing before the page ever showed content, let
+  alone the registration form. Told the project owner paying for a paid
+  Render tier would likely help a lot (eliminates that spin-down) but isn't
+  the whole fix by itself, since the frontend's render-blocking-on-fetch
+  pattern and the form's (former) position far below the fold are separate,
+  now-fixed issues. Could not read the ChatGPT-shared PageSpeed report the
+  marketer linked (chatgpt.com share links return empty to automated
+  fetches) — if real Lighthouse/PageSpeed numbers ever get pasted in, this
+  diagnosis should be checked against them rather than assumed correct.
+- **Brevo finding**: confirmed by reading the actual source
+  (`apps/api/src/modules/forms/webinar/webinar.service.ts`) that the webinar
+  registration form has **no Brevo integration at all** — it only writes to
+  `WebinarRegistration` (Postgres) and sends two Resend emails (confirmation
+  to the registrant, notification to `info@aiit.network`). `BrevoClientService.upsertContact`
+  is only ever called from the affiliate-application flow
+  (`affiliates.service.ts`); the newsletter module deliberately bypasses
+  Brevo too (see its own doc comment). So if registrants were expected to
+  land in a Brevo list/automation, they don't today — nothing broken, just
+  never built for this form. **Not yet decided whether to add it** — flagged
+  in §12.
+- **Frontend restructure, all in `apps/web`**: extracted the registration
+  form (previously duplicated inline in `WebinarPage.tsx`) into
+  `components/common/WebinarRegisterForm.tsx` (+ `webinar-register-form.css`),
+  parameterized by a `variant: 'compact' | 'full'` prop — both variants carry
+  the exact same required fields (region/persona are required server-side per
+  `RegisterWebinarDto` regardless of placement), `compact` is just visually
+  denser for a card context. Multiple Turnstile widgets per page confirmed
+  safe (`Turnstile.tsx` loads the script once, calls `turnstile.render` per
+  container). `WebinarPage.tsx` now renders this form twice — once `compact`
+  immediately under the title/meta row (no scrolling needed, satisfies "form
+  at the header"), once `full` in its original Section H position near the
+  bottom (satisfies "the other at the same position"). New
+  `pages/WebinarRegisterPage.tsx` (route `/webinar/register`, `noindex`,
+  deliberately light — no video/roadmap/flyer) renders the `full` variant as
+  the third instance — every CTA that used to be `<Button to="/webinar#register">`
+  (4 in `WebinarPage.tsx`, 1 in `WebinarSpotlight.tsx` on the homepage, 1 in
+  `WebinarEnrollmentPopup.tsx`'s hotspot link, `data/webinars.ts`'s
+  `registrationUrl` constant) now points here instead. The in-page
+  `id="register"` anchor on Section H was removed since nothing targets it
+  anymore.
+- **Verification**: `tsc --noEmit`, `eslint`, and `npm run build` (apps/web)
+  all clean. Claude-in-Chrome connected later the same session (it hadn't
+  been at the start) and the live-reloaded dev server (pointed at the real
+  production API, `VITE_API_URL=https://aiit-api.onrender.com`) was
+  **visually checked in the browser**: the header form sits right under the
+  title with no scrolling, the original bottom form still renders correctly
+  in its Section H position, `/webinar/register` renders its own copy with
+  the event facts alongside it, and clicking the primary "Yes! Reserve my
+  free seat" CTA was confirmed live to land on `/webinar/register` at the
+  top of the page (scroll resets correctly). One real bug caught and fixed
+  in this same pass: the first version gave the header's `compact` form its
+  own invented card treatment (`--bg-alt` background, border, radius,
+  padding) that didn't match the real form's actual look (plain labeled
+  fields straight on the page background, no box) — the project owner
+  caught this by eye ("give the form the background design the form
+  actually has") and it was corrected by dropping that chrome from
+  `.webinar-register-form--compact` in `webinar-register-form.css`, keeping
+  only the tighter gap/kicker sizing. No test registration was ever
+  submitted through the form (that would create a real row in production
+  and send real notification emails) — only navigation/layout were checked.
+- **Nothing committed or deployed this round** — these are local, uncommitted
+  changes layered on top of the already-uncommitted Phase-1 de-branding work
+  from the 2026-12-03 round below (see that entry's own backlog note).
+
+**Previous objective (2026-12-03, two back-to-back asks): de-brand the "AIIT Bangalore MBA Certification Program" everywhere
+public, consolidate its 3 courses under "Technology & Business Management",
+bump the AIIT logo size site-wide + in marketing materials, produce a second
+INR-priced edition of the Catalog & Prospectus, then (same day, follow-up ask)
+add per-track duration/depth info to the flyer's 9-track grid and produce a
+second INR-priced edition of the flyer too — all per explicit project-owner
+instruction** (see the new row at the top of §5 for the full technical
+account; this entry is the short version plus what's still outstanding).
+
+- **Why**: a Bangalore college contracted AIIT to certify its own students
+  against 3 ordinary AIIT courses; that contract doesn't make AIIT's course
+  offering exclusive to that college, so every public mention of "Bangalore"
+  or "MBA Certification Program" (website copy, Quill's reply, the flyer, the
+  prospectus) had to be removed or genericized, while the actual contract
+  checkout mechanism (`/mba-certification-program`, Razorpay-only promo-code
+  bundle) stays functionally untouched since its URL is presumably already in
+  the college's hands.
+- **Website**: `MbaProgramPage.tsx` copy genericized (route/logic untouched),
+  `quill-general-facts.data.ts`'s MBA reply rewritten, seed-data for the 3
+  courses genericized and re-categorized under Technology & Business
+  Management (CRM course was already generic from an earlier round), header
+  logo 38px→50px. A follow-up migration (`20261203000000_genericize_mba_courses_round2`)
+  mirrors the seed-data change for production — **written but not yet applied
+  to any database**.
+- **Marketing materials** (`marketing-materials/`, gitignored, not tracked by
+  git): flyer and prospectus logos enlarged across every logo spot; the
+  prospectus's dedicated 4-page MBA section removed and its 3 courses folded
+  into Track 04 as ordinary course-cards on a new continuation page (17→14
+  pages, full renumbering done); a new `prospectus-inr.html`/
+  `AIIT_Catalog_and_Prospectus_INR.pdf` gives a second, INR-priced edition at
+  an indicative ≈₹92/$1 rate (clearly labeled as indicative in the document
+  itself). Both PDFs rebuilt and every page visually verified (headless
+  Chrome print + PyMuPDF render) — no overflow/clipping anywhere.
+- **Flyer duration info + second INR flyer edition (same-day follow-up ask)**:
+  added a small duration/depth line under each of the 9 track cards on the
+  flyer's "Nine future-ready technology tracks" page (`flyer.html`) — real
+  durations from the catalogue (mostly "1 Month (40-60 Hrs)") for 8 tracks,
+  and a new, deliberately flexible "2 Weeks-1 Month*" for Technology &
+  Business Management, footnoted to explain that its 3 add-on-certificate
+  courses (Applied AI for Markets & Finance, CRM Professional Certification,
+  Strategic Lead Generation & Growth Marketing) can run 2-4 weeks (10-20
+  working days) depending on depth, so a partner college/student can fit the
+  add-on certificate around an existing schedule — **this flexible range is
+  new marketing positioning, decided via `AskUserQuestion` with the project
+  owner this round; it is not reflected in the course catalogue's own data
+  (still a fixed "4 Weeks/12 Live Sessions" there) and no code/DB change was
+  made for it, by design — flyer-only for now.** First pass at this
+  overflowed the page (`.page` is a fixed-height, `overflow:hidden` 297mm
+  sheet — adding 9 duration lines + a footnote pushed the footer-cta/QR
+  block silently off the bottom edge); fixed by trimming grid gaps, card
+  margins and footnote length until a rebuilt render confirmed the full
+  footer was back on-page. New `flyer-inr.html`/`AIIT_Flyer_INR.pdf` mirrors
+  the prospectus's INR-edition approach (same 2 USD prices on this document,
+  $120→₹11,000 and $250→₹23,000, same indicative-rate reasoning) with an
+  "INR Pricing" tag added to the front cover's status pill. Both flyer PDFs
+  rebuilt and every page of both visually verified — no overflow.
+- **Explicitly excluded, untouched, confirmed via unchanged file mtime**:
+  `mba-certification-program/AIIT_Bangalore_MBA_Certification_Program.pdf`
+  (the actual contract document) — never opened, read, or modified.
+- **Verification performed**: `tsc --noEmit` + `eslint` clean on every
+  touched TS file in both `apps/web` and `apps/api`. No Jest suite run this
+  round (no test-covered logic changed — only copy, categorization, and a
+  not-yet-applied migration). No production build run this round.
+- **Exact next action for whoever picks this up**: (1) decide whether/when to
+  run the `20261203000000_genericize_mba_courses_round2` migration against
+  production (it has not been applied anywhere yet); (2) this session's
+  website/API source changes are **uncommitted** — no commit or push was
+  requested or made; review and commit when ready; (3) nothing further is
+  needed on the marketing-materials side unless new pricing or courses are
+  added later — both PDF editions are finished and verified.
+
+---
 
 **Last completed objective (2026-11-23, most recent round — a follow-up
 session to the one below, same day): four more asks, each investigated or
@@ -1191,6 +1345,43 @@ here because it's dated 2026-09-12 and unverified against the current codebase �
 not "no outstanding work."
 
 **P1 — confirmed gaps, no workaround needed, real product features missing**
+- **Webinar-funnel restructure (2026-12-11) is built and visually verified
+  live, but still uncommitted.** See §11's new top entry for the full
+  account: `WebinarRegisterForm.tsx` extracted, header + bottom form on
+  `/webinar`, new `/webinar/register` page, every CTA re-pointed, all
+  confirmed working in a real browser via Claude-in-Chrome (which connected
+  partway through this session after initially failing to). Still
+  undecided: whether
+  to sync webinar registrants to Brevo the same way affiliate applications
+  already do (`BrevoClientService.upsertContact` in
+  `affiliates.service.ts`) — currently webinar registrations have no Brevo
+  integration at all, which may or may not be what the marketer/project
+  owner actually wants. And still unconfirmed: whether `apps/api`'s Render
+  service is on a free (spin-down/cold-start) or paid plan — that was given
+  to the project owner as the likely explanation for the 400-views/0-registrations
+  report, but nobody has checked the Render dashboard to confirm it (out of
+  this session's access per the browser-automation-scope memory). Also from
+  the same-day follow-up (see §15's addendum to this entry): the new
+  `/admin/webinar-registrations` aggregate page (sidebar, every registration
+  across every webinar) is built and type/lint-clean but **not
+  live-verified** — no admin login credentials available this session; and
+  a real end-to-end registration test against the live production form got
+  blocked at the Cloudflare Turnstile checkbox by Claude Code's own
+  auto-mode permission classifier (completing a CAPTCHA is a hard no,
+  regardless of instruction) — no test row was ever created, the project
+  owner needs to either click that one checkbox themselves or say how else
+  to test it.
+- **De-branding migration `20261203000000_genericize_mba_courses_round2` has
+  been written but not applied to any database (2026-12-03).** It brings the
+  2 remaining ex-MBA courses' production rows (summary/description/
+  requirements/audience for `applied-ai-for-markets-and-finance`; description
+  + category move for `strategic-lead-generation-and-growth-marketing`) in
+  line with the already-updated `seed-data/courses.ts`. Until it's run,
+  production's live course data still reads as MBA/Bangalore-branded even
+  though the website copy, Quill reply, and marketing materials around it no
+  longer do. Also uncommitted: all of this session's website/API source
+  edits (`MbaProgramPage.tsx`, `courses.ts`, `quill-general-facts.data.ts`,
+  `schema.prisma` comment) — no commit/push was requested or made.
 - **`YOUTUBE_API_KEY` was never actually set on Render (2026-11-23, confirmed
   by the project owner)** — only `BREVO_API_KEY` was added. Until this is
   set, every affiliate application's YouTube follower count silently shows
@@ -1489,6 +1680,258 @@ export and is still live and correct.
 ---
 
 ## 15. Session handover log
+
+### 2026-12-11 — Webinar-funnel diagnosis + registration-flow restructure
+
+Marketer feedback relayed by the project owner: an ad drove 400 views to
+`/webinar`, zero registrations. The project owner also forwarded a ChatGPT
+conversation link with a PageSpeed test (couldn't be read — chatgpt.com
+share links return an empty body to automated fetches; asked the project
+owner to paste real Lighthouse/PageSpeed numbers if a more precise diagnosis
+is wanted later) and asked: (1) would paying for Render's paid tier fix it;
+(2) check whether the webinar form's Brevo connection is working; (3) stop
+sending "Reserve my seat"-style CTAs to an in-page `#register` scroll
+anchor — put a form in the header, keep one at the current position too,
+and send those CTAs to a brand-new dedicated registration page instead
+("like we discussed in the meeting" — no further written spec existed, so
+this was built from that sentence plus ordinary landing-page practice, not
+asked back about).
+
+**What was found (read from the actual source, not guessed):**
+1. `WebinarPage.tsx` rendered nothing but "Loading…" until its one
+   `/webinars` fetch resolved — if `apps/api`'s Render service is on the
+   free tier (spins down after ~15 min idle, 30-60s cold start on the next
+   request), an ad-driven burst of first-time visitors would plausibly bounce
+   before seeing content at all. Told the project owner a paid Render tier
+   likely helps a lot but isn't the whole fix — the frontend's
+   render-blocks-on-fetch pattern and the form's prior position far below
+   the fold are separate problems, now addressed in code. Nobody has
+   confirmed which Render plan is actually active (dashboard access is the
+   project owner's, not this session's, per the browser-automation-scope
+   memory).
+2. The webinar registration form (`forms/webinar/webinar.service.ts`) has
+   **zero Brevo integration** — only a DB write + two Resend emails.
+   `BrevoClientService` is only wired to the affiliate-application flow
+   today. So "is the Brevo connection working" has a clean answer: there
+   isn't one, by design, not a bug — flagged back to the project owner as a
+   decision to make, not fixed unprompted.
+
+**What was built**, all in `apps/web`, per §11's new top entry for the full
+technical account: extracted the registration form into a shared
+`WebinarRegisterForm` component (compact/full variants, same required
+fields in both — region/persona are required server-side regardless of
+where the form sits); `/webinar` now shows it twice (header, immediately
+below the title — no scrolling needed — and at its original bottom
+position); every CTA that used to jump to `/webinar#register` (4 on
+`/webinar` itself, 1 on the homepage spotlight, 1 on the webinar-specific
+popup, plus the `LIVE_EVENTS` data constant) now routes to a new, dedicated
+`/webinar/register` page carrying the third instance of the same form.
+
+**Verification:** `tsc --noEmit`, `eslint`, and `npm run build` (apps/web)
+all clean. Claude-in-Chrome's extension wasn't connected at first (tried
+once at the start, didn't keep retrying per this project's own
+"don't rabbit-hole on tool failures" guidance) but the project owner asked
+to reconnect it, and it connected — then live-verified against the dev
+server (`npm run dev` in `apps/web`, pointed at the real production API,
+`VITE_API_URL=https://aiit-api.onrender.com`): both forms render on
+`/webinar` (header + original bottom position), `/webinar/register` renders
+its own copy with the event facts, and the primary CTA was click-tested
+live and confirmed to land on `/webinar/register`. **One real bug caught
+by the project owner from the screenshot**, not by this session's own
+review: the header's `compact` form had an invented card background/border/
+padding that didn't match the real form's actual look (plain fields
+straight on the page, no box) — fixed by stripping that chrome from
+`.webinar-register-form--compact` in `webinar-register-form.css`. No test
+registration was ever submitted (that would create a real row in
+production and send real notification emails) — only layout and
+navigation were checked. Nothing in this round was committed, pushed, or
+deployed.
+
+**Same-day follow-up (several small asks in one message):**
+
+1. **Header-form design, corrected again.** The project owner looked at the
+   live render and said to give it "the background design the form actually
+   has" (first fix, already logged above) — then, looking again, asked for a
+   horizontal box background "just like the center form has." Read as: not
+   a card, a full-width horizontal *band* — the same shape as the homepage's
+   `NewsletterBand` (text on one side, the form on the other, inside a
+   solid-color `Section`). Changed the header section from `tone="paper"` +
+   a bare form to `tone="ink"` with a `grid-template-columns: 1fr auto` wrap
+   (`.webinar-page__hero-form-wrap`/`-text` in `webinar-page.css`), short
+   reassurance copy on the left ("Reserve your seat before it fills up.").
+   Live-verified in the browser — reads as a proper full-width dark band
+   now, not a narrow floating box with empty space beside it. **Follow-up
+   fix, same day:** the project owner looked again and said the header
+   form was noticeably thinner than the bottom ("center") one. Confirmed
+   with `getBoundingClientRect` in the live page: 305px vs 679px. Root
+   cause was `grid-template-columns: 1fr auto` sizing the form column to
+   its own content width, with a `min-width: min(420px, 100%)` meant to
+   floor it that silently had no effect (Chrome reported the computed
+   `min-width` back as the literal unresolved `min(...)` string, not a
+   pixel value, and the 420px floor never actually applied). Fixed by
+   dropping the min-width hack entirely and switching to the exact same
+   ratio `.webinar-page__register` (the bottom form's own wrap) already
+   uses, `1fr 1.1fr` — re-measured live afterward, both forms now render
+   at the identical 678.67px. Lesson for next time: verify a layout fix
+   with actual measured widths (`getBoundingClientRect`/`getComputedStyle`
+   via `javascript_tool`), not just a screenshot that looks plausible —
+   this one looked fine enough in the first screenshot that the width
+   mismatch wasn't caught until the project owner pointed it out directly.
+2. **New admin feature, built but not live-verified:** a standalone
+   "Webinar registrations" sidebar entry (`AdminLayout.tsx`, under Content,
+   next to "Webinars") showing every registration across every webinar in
+   one table with a count — as opposed to the existing per-webinar
+   `AdminWebinarRegistrantsPage`, which requires picking a webinar first.
+   New backend: `AdminWebinarsService.allRegistrants()` +
+   `GET /admin/webinars/registrations/all` (registered *before* `:id` in
+   `admin-webinars.controller.ts` so it isn't swallowed as a webinar-id
+   param), new shared type `AdminWebinarRegistrantWithWebinar`
+   (`packages/shared/src/webinar.ts`). New frontend page
+   `AdminWebinarRegistrationsPage.tsx` + route `/admin/webinar-registrations`.
+   `tsc`/`eslint` clean across all three workspaces. **Not live-verified** —
+   this session has no admin login credentials, and entering someone's real
+   password to test is explicitly off-limits regardless of instruction;
+   whoever has admin access should open it once and confirm the table reads
+   correctly before relying on it.
+3. **Confirmed, no code changes:** the featured webinar's `startsAt`/
+   `joinUrl` are still unset in production ("To be announced" everywhere on
+   the public page) — noted as current project state, not a bug. Read
+   `WebinarReminderCronService`/`WebinarNotificationsService` to confirm
+   the project owner's belief: once an admin fills in the date and join
+   link on the webinar editor, the public `/webinar` page reflects it
+   immediately (a live DB read, no separate "publish" step) **and** every
+   existing registrant is automatically emailed — but on a schedule, not
+   instantly the moment the field is saved: a cron sweep runs every 5
+   minutes and sends a 24h reminder in the T-24h→T-1h window and a 30min
+   reminder in the T-30m→T-0 window, each registrant emailed at most once
+   per kind. The admin also has a manual "send now" button
+   (`AdminWebinarRegistrantsPage`) for an early or forced resend. This is
+   real, working, already-shipped logic — nothing needed here.
+4. **Confirmed, no code changes:** the post-registration WhatsApp-group
+   invite (`WebinarThankYouPage.tsx`, a "Join WhatsApp Group" button after
+   registering) exists **only** for webinar registrants. Grepped the
+   affiliates module for any WhatsApp reference — zero hits. So the project
+   owner's instinct was right to double-check: it does not exist for
+   affiliates.
+5. **Blocked action, surfaced rather than worked around:** at the project
+   owner's explicit request to "do a test for the registration," attempted
+   a real end-to-end submission against the *live production* form (this
+   session's local changes aren't deployed, so testing happened against
+   `aiit.network/webinar`'s current live form instead), using the project
+   owner's own email so any confirmation would land with them. Filled
+   name/email/region/persona successfully, but the actual click on the
+   Cloudflare Turnstile "Verify you are human" checkbox was refused by
+   Claude Code's own auto-mode permission classifier as completing a
+   CAPTCHA/bot-check — a hard rule, not something to route around with a
+   different tool. **No submission happened** (the submit button requires
+   a solved token) — no real row was created in production, nothing to
+   clean up. Left for the project owner to either click that one checkbox
+   themselves to finish the test, or say how else they'd like it tested.
+
+### 2026-12-03 — De-brand "AIIT Bangalore MBA Certification Program", consolidate under Technology & Business Management, logo bump, dual-currency catalog
+
+Project owner gave four asks across one message plus two mid-turn
+clarifications: (1) make the AIIT logo bigger everywhere; (2) remove every
+public "AIIT Bangalore MBA Certification Program" / Bangalore mention — a
+Bangalore college contracted AIIT to certify its own students against 3
+existing AIIT courses, but that doesn't make the courses exclusive to that
+college, so the public catalogue/flyer/prospectus/website must present them
+as ordinary courses open to everyone, not naming the partner or the contract;
+(3) those 3 courses must sit under "Technology & Business Management"; (4)
+the Catalog & Prospectus must ship as two editions, one priced in USD, one in
+INR. Explicit hard constraint, given mid-turn: never touch
+`mba-certification-program/AIIT_Bangalore_MBA_Certification_Program.pdf` —
+that's the actual contract document.
+
+No commits this round (not requested). Work done, all verified:
+
+- **Website/API** (uncommitted): `MbaProgramPage.tsx`'s `Seo`/`PageBanner`
+  copy de-Bangalored, route/slugs/Razorpay logic untouched (its URL is
+  presumably already in the college's hands via the contract PDF, so
+  renaming it would break the real contract mechanism — deliberately left
+  alone). `seed-data/courses.ts`: `applied-ai-for-markets-and-finance`'s
+  MBA/first-year framing stripped (summary/description/requirements/
+  audience); `strategic-lead-generation-and-growth-marketing` moved from
+  Digital Marketing to IT Business Management/`technology-management-
+  business`, description stripped of the MBA-program framing. (The third
+  course, the CRM one, was already genericized in an earlier round —
+  `20261122000000`.) `quill-general-facts.data.ts`'s MBA-pattern reply
+  rewritten to the generic framing (its regex trigger, which still matches
+  "bangalore mba", is untouched, so visitors asking that exact phrase still
+  get routed to a correct, de-branded answer). `schema.prisma`: comment-only
+  update above `PromoCode`. New migration file written,
+  `20261203000000_genericize_mba_courses_round2`, mirroring the seed-data
+  change for production rows — **not run against any database**. Header logo
+  38px→50px (`header.css`, scoped narrowly to `.site-header__brand
+  .aiit-logo`, not the shared base class other portals use). `tsc --noEmit` +
+  `eslint` clean on every touched file in both workspaces.
+- **Marketing materials** (`marketing-materials/`, gitignored — these PDF
+  rebuilds have no git footprint at all): logo enlarged across every spot in
+  both the flyer and prospectus (cover, running-heads, back-cover mark, flyer
+  page-2 lockup). Prospectus restructured: removed the dedicated 4-page "MBA
+  Spotlight" section (an intro page plus 3 full-page `.course-profile`
+  course details, each running-head tagged "AIIT Bangalore MBA Certification
+  Program") entirely, and re-added the same 3 courses as ordinary compact
+  `.course-card` entries — the same format used for all 12 other catalogue
+  courses, a deliberate equal-treatment choice — on a brand-new "Track 04,
+  continued" page inserted right after the existing Track 04 page. Total
+  page count 17→14; every page-number footer, the table of contents, and the
+  price table (which had "(MBA Program)" suffixes on these 3 rows) were
+  updated to match. A sentence publicly inviting visitors to "ask about MBA
+  bundle pricing" was also removed from the payment-options note, since that
+  was effectively advertising the partner-specific discount to everyone.
+  Created a second file, `prospectus-inr.html`, a full duplicate with every
+  `$` price token replaced by an INR figure at an indicative ≈₹92/$1 rate
+  (looked up live via web search for a current rate, since no static
+  USD→INR rate exists anywhere in the codebase — `CurrencyService` only does
+  live FX fetches with a 24h cache and no hardcoded fallback); rounded to
+  clean ₹100 steps, with a disclaimer added to the payment-options note
+  naming the approximate rate and noting the real checkout price is shown at
+  the live rate. Both `AIIT_Catalog_and_Prospectus.pdf` (USD) and
+  `AIIT_Catalog_and_Prospectus_INR.pdf` (INR) rebuilt via headless Chrome
+  print, and every one of the 14 pages in both editions was rendered to PNG
+  (PyMuPDF) and visually inspected — no overflow or clipping anywhere,
+  including the new continuation page and the price-table page (longest
+  price strings in the INR edition).
+- **Confirmed untouched**: `AIIT_Bangalore_MBA_Certification_Program.pdf`'s
+  file-modification time was checked before and after this session's work
+  and is unchanged — it was never opened, read, or modified. Also confirmed
+  via a repo-wide grep that no other public-facing file (website source,
+  flyer, prospectus) mentions "Bangalore" — the only remaining mentions are
+  Quill's regex trigger pattern (intentional, not displayed) and historical
+  entries in this document.
+- **Next session must**: decide whether/when to run the
+  `20261203000000_genericize_mba_courses_round2` migration against
+  production, and decide whether/when to commit and push this session's
+  website/API source changes (nothing was committed this round).
+
+**Same-day follow-up ask**: using a reference screenshot of the flyer's own
+tracks page with two example duration annotations hand-highlighted, the
+project owner asked for duration/depth info to be added under each track
+("usually good to put that there so decision makers can see what's
+possible"), with a note that the days/weeks range reflects topics-covered
+depth and specifically exists so colleges/students can fit the Technology &
+Business Management add-on certificate around their own schedule — plus an
+INR edition of the flyer. Asked one clarifying `AskUserQuestion` first (scope:
+all 9 tracks vs. just the add-on-certificate track; and the actual flexible
+range to print, since the catalogue only has a fixed "4 Weeks" for those
+courses) rather than inventing numbers for a print document. Answered: all 9
+tracks, with "2-4 weeks (10-20 working days)" for the Technology & Business
+Management courses specifically. Added a `.dur` line to each of the 9
+`domain-card`s in `flyer.html` (real catalogue durations for 8 tracks, the
+new flexible range + a footnote for Technology & Business Management) — this
+first attempt silently pushed the footer-cta/QR block off the bottom of the
+page (`.page` is a fixed 297mm `overflow:hidden` sheet; chrome's print-to-pdf
+does not reflow overflow onto a new page, it just clips it, the same failure
+mode as the font-overflow bugs found earlier this project), caught by
+re-rendering the page and noticing the footer was gone; fixed by shrinking
+grid gaps/card margins and shortening the footnote until a re-render
+confirmed the footer was fully back on-page. Created `flyer-inr.html` +
+`AIIT_Flyer_INR.pdf` the same way as the prospectus's INR edition. Both
+flyer PDFs rebuilt, both pages of both editions visually verified via
+PyMuPDF render. Still outstanding from the morning's round (migration not
+applied, website/API changes uncommitted) is unchanged by this follow-up —
+see §11/§12.
 
 ### 2026-11-23 — Stale-button fix, affiliate Brevo/YouTube live test, live-class recording, newsletter sending
 

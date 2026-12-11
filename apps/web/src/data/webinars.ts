@@ -93,7 +93,7 @@ export const LIVE_EVENTS: LiveEvent[] = [
     scheduleNote: 'To be announced',
     speaker: 'AIIT Academy',
     registrationOpen: true,
-    registrationUrl: '/webinar#register',
+    registrationUrl: '/webinar/register',
     image: '/assets/webinar/aiit-free-webinar.webp',
   },
 ];

@@ -1,6 +1,12 @@
 import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post, Put, UseGuards } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
-import type { AdminWebinar, AdminWebinarRegistrant, AdminWebinarSummary, WebinarReminderResult } from '@aiit/shared';
+import type {
+  AdminWebinar,
+  AdminWebinarRegistrant,
+  AdminWebinarRegistrantWithWebinar,
+  AdminWebinarSummary,
+  WebinarReminderResult,
+} from '@aiit/shared';
 import { JwtGuard, type AuthenticatedUser } from '../../common/guards/jwt.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
@@ -18,6 +24,12 @@ export class AdminWebinarsController {
   @Get()
   list(): Promise<AdminWebinarSummary[]> {
     return this.webinars.list();
+  }
+
+  /** Must stay registered before `:id` below, or "registrations" would be parsed as a webinar id. */
+  @Get('registrations/all')
+  allRegistrants(): Promise<AdminWebinarRegistrantWithWebinar[]> {
+    return this.webinars.allRegistrants();
   }
 
   @Get(':id')

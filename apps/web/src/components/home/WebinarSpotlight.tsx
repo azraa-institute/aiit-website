@@ -60,7 +60,7 @@ export function WebinarSpotlight() {
             </div>
 
             <div className="webinar-spot__actions">
-              <Button as="link" to="/webinar#register" size="lg" arrow>
+              <Button as="link" to="/webinar/register" size="lg" arrow>
                 Register for the webinar
               </Button>
               <Button as="link" to="/webinar" variant="secondary" size="lg">

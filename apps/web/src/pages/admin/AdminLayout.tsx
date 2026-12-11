@@ -38,6 +38,7 @@ const ADMIN_NAV: StaffNavItem[] = [
     items: [
       { to: '/admin/blog', label: 'Blog' },
       { to: '/admin/webinars', label: 'Webinars' },
+      { to: '/admin/webinar-registrations', label: 'Webinar registrations' },
       { to: '/admin/announcements', label: 'Announcements' },
       { to: '/admin/newsletter', label: 'Newsletter' },
     ],

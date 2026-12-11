@@ -1,0 +1,27 @@
+.webinar-register-form {
+  display: grid;
+  gap: var(--space-4);
+}
+.webinar-register-form__kicker {
+  font-family: var(--font-display);
+  font-size: var(--fs-subhead);
+  font-weight: var(--fw-medium);
+  color: var(--fg);
+}
+.webinar-register-form__seats-note {
+  font-size: var(--fs-sm);
+  color: var(--fg-muted);
+  margin-top: calc(var(--space-2) * -1);
+}
+
+/* Compact variant -- the header slot on /webinar, visible without any
+   scrolling. Same fields (region/persona are required server-side
+   regardless of placement) and the same plain, no-card look the form
+   already has everywhere else -- just a tighter gap and a smaller kicker
+   so it reads as part of the hero, not a second full section. */
+.webinar-register-form--compact {
+  gap: var(--space-3);
+}
+.webinar-register-form--compact .webinar-register-form__kicker {
+  font-size: var(--fs-body);
+}

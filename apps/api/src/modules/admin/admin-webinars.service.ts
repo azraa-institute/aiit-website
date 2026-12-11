@@ -3,6 +3,7 @@ import type { Prisma, Webinar } from '@prisma/client';
 import type {
   AdminWebinar,
   AdminWebinarRegistrant,
+  AdminWebinarRegistrantWithWebinar,
   AdminWebinarSummary,
   WebinarAgendaItem,
   WebinarReminderResult,
@@ -87,6 +88,37 @@ export class AdminWebinarsService {
       reminder24hSentAt: r.reminder24hSentAt?.toISOString() ?? null,
       reminder30mSentAt: r.reminder30mSentAt?.toISOString() ?? null,
       createdAt: r.createdAt.toISOString(),
+    }));
+  }
+
+  /**
+   * Every registration across every webinar, newest first -- the admin
+   * sidebar's standalone "how many people have registered, for what, and
+   * who are they" view, as opposed to `registrants()` above which is
+   * already scoped to one webinar via the URL. `webinar` can be null for a
+   * handful of pre-Webinar-model rows that only ever had a `webinarSlug`
+   * (see the schema comment on `WebinarRegistration.webinarId`).
+   */
+  async allRegistrants(): Promise<AdminWebinarRegistrantWithWebinar[]> {
+    const rows = await this.prisma.webinarRegistration.findMany({
+      orderBy: { createdAt: 'desc' },
+      include: { webinar: { select: { id: true, title: true } } },
+    });
+    return rows.map((r) => ({
+      id: r.id,
+      name: r.name,
+      email: r.email,
+      whatsapp: r.whatsapp,
+      region: r.region,
+      persona: r.persona,
+      attendedAt: r.attendedAt?.toISOString() ?? null,
+      confirmationSentAt: r.confirmationSentAt?.toISOString() ?? null,
+      reminder24hSentAt: r.reminder24hSentAt?.toISOString() ?? null,
+      reminder30mSentAt: r.reminder30mSentAt?.toISOString() ?? null,
+      createdAt: r.createdAt.toISOString(),
+      webinarId: r.webinar?.id ?? null,
+      webinarSlug: r.webinarSlug,
+      webinarTitle: r.webinar?.title ?? null,
     }));
   }
 

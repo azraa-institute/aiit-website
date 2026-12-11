@@ -55,6 +55,7 @@ const CourseDetailPage = lazy(() => import('@/pages/CourseDetailPage'));
 const ResourcesPage = lazy(() => import('@/pages/ResourcesPage'));
 const ResourceDetailPage = lazy(() => import('@/pages/ResourceDetailPage'));
 const WebinarPage = lazy(() => import('@/pages/WebinarPage'));
+const WebinarRegisterPage = lazy(() => import('@/pages/WebinarRegisterPage'));
 const WebinarThankYouPage = lazy(() => import('@/pages/WebinarThankYouPage'));
 const MbaProgramPage = lazy(() => import('@/pages/MbaProgramPage'));
 const FaqsPage = lazy(() => import('@/pages/FaqsPage'));
@@ -109,6 +110,7 @@ const AdminBlogEditorPage = lazy(() => import('@/pages/admin/AdminBlogEditorPage
 const AdminWebinarsPage = lazy(() => import('@/pages/admin/AdminWebinarsPage'));
 const AdminWebinarEditorPage = lazy(() => import('@/pages/admin/AdminWebinarEditorPage'));
 const AdminWebinarRegistrantsPage = lazy(() => import('@/pages/admin/AdminWebinarRegistrantsPage'));
+const AdminWebinarRegistrationsPage = lazy(() => import('@/pages/admin/AdminWebinarRegistrationsPage'));
 const AdminPaymentsPage = lazy(() => import('@/pages/admin/AdminPaymentsPage'));
 const AdminPromoCodesPage = lazy(() => import('@/pages/admin/AdminPromoCodesPage'));
 const AdminNewsletterPage = lazy(() => import('@/pages/admin/AdminNewsletterPage'));
@@ -180,6 +182,7 @@ export function App() {
               <Route path="/resources" element={<ResourcesPage />} />
               <Route path="/resources/:slug" element={<ResourceDetailPage />} />
               <Route path="/webinar" element={<WebinarPage />} />
+              <Route path="/webinar/register" element={<WebinarRegisterPage />} />
               <Route path="/webinar/thank-you" element={<WebinarThankYouPage />} />
               <Route path="/mba-certification-program" element={<MbaProgramPage />} />
               <Route path="/faqs" element={<FaqsPage />} />
@@ -394,6 +397,7 @@ export function App() {
                 <Route path="webinars/new" element={<AdminWebinarEditorPage />} />
                 <Route path="webinars/:id" element={<AdminWebinarEditorPage />} />
                 <Route path="webinars/:id/registrants" element={<AdminWebinarRegistrantsPage />} />
+                <Route path="webinar-registrations" element={<AdminWebinarRegistrationsPage />} />
                 <Route path="announcements" element={<AdminAnnouncementsPage />} />
                 <Route path="payments" element={<AdminPaymentsPage />} />
                 <Route path="reports" element={<AdminReportsPage />} />

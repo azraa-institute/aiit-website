@@ -112,6 +112,18 @@ export interface AdminWebinarRegistrant {
   createdAt: string;
 }
 
+/**
+ * GET /admin/webinars/registrations/all row -- every registration across
+ * every webinar, for the admin sidebar's standalone aggregate view (as
+ * opposed to AdminWebinarRegistrant, which is already scoped to one
+ * webinar via the URL param).
+ */
+export interface AdminWebinarRegistrantWithWebinar extends AdminWebinarRegistrant {
+  webinarId: string | null;
+  webinarSlug: string;
+  webinarTitle: string | null;
+}
+
 /** Response to the admin's manual "send now" reminder action. */
 export interface WebinarReminderResult {
   kind: '24h' | '30m';

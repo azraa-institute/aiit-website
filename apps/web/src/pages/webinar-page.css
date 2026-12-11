@@ -44,6 +44,37 @@
   display: none;
 }
 
+/* Header registration form -- deliberately right under the title/meta row,
+   above everything else, so it's on screen with zero scrolling. A
+   full-width horizontal band (same grid shape as the homepage's
+   NewsletterBand), not a narrow floating card. */
+.webinar-page__hero-form-wrap {
+  display: grid;
+  gap: var(--space-6);
+  align-items: start;
+}
+@media (min-width: 860px) {
+  .webinar-page__hero-form-wrap {
+    /* Same ratio as .webinar-page__register below (the "center" form's own
+       wrap) -- "auto" sized the form column to its own content instead and
+       came out noticeably narrower, which is the bug this replaces. */
+    grid-template-columns: 1fr 1.1fr;
+    gap: var(--space-8);
+  }
+}
+.webinar-page__hero-form-text h2 {
+  font-family: var(--font-display);
+  font-size: var(--fs-heading);
+  font-weight: var(--fw-display);
+  letter-spacing: var(--tracking-display);
+}
+.webinar-page__hero-form-text p {
+  margin-top: var(--space-3);
+  color: var(--fg-muted);
+  font-size: var(--fs-sm);
+  max-width: 44ch;
+}
+
 /* Roadmap — beginner to global tech opportunities */
 .webinar-page__roadmap-list {
   margin-top: var(--space-7);
@@ -282,21 +313,6 @@
 .webinar-page__flyer .plate {
   border-radius: var(--radius-md);
   border: 1px solid var(--line-invert);
-}
-.webinar-page__form {
-  display: grid;
-  gap: var(--space-4);
-}
-.webinar-page__form-kicker {
-  font-family: var(--font-display);
-  font-size: var(--fs-subhead);
-  font-weight: var(--fw-medium);
-  color: var(--ivory);
-}
-.webinar-page__seats-note {
-  font-size: var(--fs-sm);
-  color: var(--fg-muted);
-  margin-top: calc(var(--space-2) * -1);
 }
 /* More live at AIIT */
 .webinar-page__events-title {

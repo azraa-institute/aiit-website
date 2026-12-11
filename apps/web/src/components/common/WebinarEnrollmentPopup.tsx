@@ -8,8 +8,8 @@ const DELAY_MS = 30_000;
 /** Only the webinar landing page itself -- EnrollmentPopup already excludes
  *  this path so the two never compete for the visitor's attention. */
 const SHOW_PATH = '/webinar';
-/** The webinar page's own registration form, further down the same page. */
-const REGISTER_ROUTE = '/webinar#register';
+/** The dedicated registration page every webinar CTA now points at. */
+const REGISTER_ROUTE = '/webinar/register';
 
 export function WebinarEnrollmentPopup() {
   const location = useLocation();

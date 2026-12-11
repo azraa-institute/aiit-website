@@ -1,6 +1,3 @@
-import { useState } from 'react';
-import type { FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
 import type { PublicWebinar } from '@aiit/shared';
 import { Layout } from '@/components/layout/Layout';
 import { PageBanner } from '@/components/layout/PageBanner';
@@ -12,9 +9,7 @@ import { Section, SectionHeading } from '@/components/primitives/Section';
 import { Plate } from '@/components/primitives/Plate';
 import { Countdown } from '@/components/common/Countdown';
 import { Button } from '@/components/primitives/Button';
-import { TextField, SelectField } from '@/components/common/Field';
-import { Turnstile } from '@/components/common/Turnstile';
-import { apiFetch } from '@/lib/api';
+import { WebinarRegisterForm } from '@/components/common/WebinarRegisterForm';
 import { assetUrl } from '@/lib/assetUrl';
 import { cn } from '@/lib/cn';
 import './webinar-page.css';
@@ -41,16 +36,7 @@ function MetaRow({ w }: { w: PublicWebinar }) {
 }
 
 export default function WebinarPage() {
-  const navigate = useNavigate();
   const state = useApiFetch<PublicWebinar[]>('/webinars');
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [whatsapp, setWhatsapp] = useState('');
-  const [region, setRegion] = useState('');
-  const [persona, setPersona] = useState('');
-  const [turnstileToken, setTurnstileToken] = useState('');
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string>();
   useScrollReveal([state.status]);
 
   if (state.status === 'loading') {
@@ -75,34 +61,6 @@ export default function WebinarPage() {
   }
   const w = state.data.find((x) => x.featured) ?? state.data[0];
 
-  async function onSubmit(e: FormEvent) {
-    e.preventDefault();
-    setError(undefined);
-    setSubmitting(true);
-    try {
-      await apiFetch('/webinar-registrations', {
-        method: 'POST',
-        body: JSON.stringify({
-          webinarSlug: w.slug,
-          name,
-          email,
-          whatsapp: whatsapp || undefined,
-          region,
-          persona,
-          turnstileToken,
-        }),
-      });
-      navigate('/webinar/thank-you');
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not register you. Please try again.');
-    } finally {
-      setSubmitting(false);
-    }
-  }
-
-  const canSubmit =
-    name.trim().length > 0 && email.trim().length > 0 && region.length > 0 && persona.length > 0 && turnstileToken.length > 0;
-
   return (
     <Layout>
       <Seo
@@ -126,6 +84,23 @@ export default function WebinarPage() {
       <Section tone="paper" size="tight" className="webinar-page__meta-section">
         <div className="container container--wide">
           <MetaRow w={w} />
+        </div>
+      </Section>
+
+      {/* Header registration form -- visible with no scrolling, so a visitor
+          never has to hunt for it. A full-width horizontal band, the same
+          treatment the homepage's newsletter band uses, rather than a
+          narrow floating card -- text on one side, the form on the other.
+          Every "Reserve my seat" CTA further down the page now sends
+          visitors to the dedicated /webinar/register page instead of
+          scrolling back up to this one. */}
+      <Section tone="ink" size="tight" className="webinar-page__hero-form-section">
+        <div className="container container--wide webinar-page__hero-form-wrap">
+          <div className="webinar-page__hero-form-text">
+            <h2>Reserve your seat before it fills up.</h2>
+            <p>Takes less than a minute. We&apos;ll email your joining details as soon as they&apos;re ready.</p>
+          </div>
+          <WebinarRegisterForm webinar={w} variant="compact" />
         </div>
       </Section>
 
@@ -181,7 +156,7 @@ export default function WebinarPage() {
       <Section tone="paper" size="tight" hairline className="webinar-page__cta-section">
         <div className="container container--wide">
           <div className="webinar-page__cta-primary" data-reveal>
-            <Button as="link" to="/webinar#register" variant="primary" size="lg" arrow>
+            <Button as="link" to="/webinar/register" variant="primary" size="lg" arrow>
               Yes! Reserve my free seat
             </Button>
             <p className="webinar-page__cta-reassurance">Free to attend · Online · Beginner-friendly</p>
@@ -210,7 +185,7 @@ export default function WebinarPage() {
               </div>
             ))}
           </div>
-          <Button as="link" to="/webinar#register" variant="secondary" arrow>
+          <Button as="link" to="/webinar/register" variant="secondary" arrow>
             Register for this session
           </Button>
         </div>
@@ -237,7 +212,7 @@ export default function WebinarPage() {
             Not sure which field to choose? That&apos;s exactly why you should attend the free webinar. Explore your
             options, ask questions and get guidance on the programme that best fits your interests and goals.
           </p>
-          <Button as="link" to="/webinar#register" variant="secondary" arrow>
+          <Button as="link" to="/webinar/register" variant="secondary" arrow>
             Claim my free webinar seat now
           </Button>
         </div>
@@ -272,7 +247,7 @@ export default function WebinarPage() {
       </Section>
 
       {/* H — Event details, flyer, and final CTA */}
-      <Section id="register" tone="ink" size="lg">
+      <Section tone="ink" size="lg">
         <div className="container container--wide">
           <div className="webinar-page__register" data-reveal>
             <div className="webinar-page__register-text">
@@ -326,74 +301,7 @@ export default function WebinarPage() {
               </div>
             </div>
 
-            <form className="webinar-page__form" onSubmit={onSubmit}>
-              <p className="webinar-page__form-kicker">Register for the free webinar</p>
-              {w.seatsLimited && <p className="webinar-page__seats-note">Seats are limited.</p>}
-              {error ? (
-                <p className="auth__alert" role="alert">
-                  {error}
-                </p>
-              ) : null}
-              <TextField
-                label="Full name"
-                name="name"
-                required
-                autoComplete="name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-              />
-              <TextField
-                label="Email address"
-                name="email"
-                type="email"
-                required
-                autoComplete="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-              <TextField
-                label="WhatsApp number"
-                name="whatsapp"
-                hint="Optional, for the joining link"
-                value={whatsapp}
-                onChange={(e) => setWhatsapp(e.target.value)}
-              />
-              <SelectField
-                label="Where are you joining from?"
-                name="region"
-                options={[
-                  { value: '', label: 'Select a region' },
-                  { value: 'west-africa', label: 'West Africa' },
-                  { value: 'east-africa', label: 'East Africa' },
-                  { value: 'southern-africa', label: 'Southern Africa' },
-                  { value: 'south-asia', label: 'South Asia' },
-                  { value: 'southeast-asia', label: 'Southeast Asia' },
-                  { value: 'other', label: 'Elsewhere' },
-                ]}
-                required
-                value={region}
-                onChange={(e) => setRegion(e.target.value)}
-              />
-              <SelectField
-                label="What describes you best?"
-                name="persona"
-                options={[
-                  { value: '', label: 'Select one' },
-                  { value: 'student', label: 'Student or recent graduate' },
-                  { value: 'professional', label: 'Working professional' },
-                  { value: 'career-changer', label: 'Career-changer' },
-                  { value: 'enthusiast', label: 'Technology enthusiast' },
-                  { value: 'partner', label: 'Organisation or partner' },
-                ]}
-                required
-                value={persona}
-                onChange={(e) => setPersona(e.target.value)}
-              />
-              <Turnstile onVerify={setTurnstileToken} />
-              <Button as="button" type="submit" size="lg" fullWidth arrow loading={submitting} disabled={!canSubmit}>
-                Register for the free webinar
-              </Button>
-            </form>
+            <WebinarRegisterForm webinar={w} variant="full" className="webinar-page__form" />
           </div>
         </div>
       </Section>
@@ -419,7 +327,7 @@ export default function WebinarPage() {
                     {e.registrationOpen ? 'Registration open' : 'Announced to members first'}
                   </span>
                   {e.registrationOpen && (
-                    <Button as="link" to="/webinar#register" variant="link">
+                    <Button as="link" to="/webinar/register" variant="link">
                       Register
                     </Button>
                   )}

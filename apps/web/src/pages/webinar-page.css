@@ -1,3 +1,11 @@
+/* Title only, scoped to this page -- matched to azraa.org's navbar font
+   per the owner's request, same as .site-header__nav (header.css). Not a
+   change to PageBanner's default, which every other interior page still
+   uses as-is. */
+.webinar-page__banner .page-banner__title {
+  font-family: 'Slabo 13px', var(--font-display);
+}
+
 .webinar-page__loading {
   padding: clamp(4rem, 3rem + 5vw, 7rem) var(--gutter);
   text-align: center;
@@ -104,37 +112,123 @@
   color: var(--fg-muted);
 }
 
-/* Explore all AIIT Academy technology learning paths */
-.webinar-page__paths-grid {
+/* Explore all AIIT Academy technology learning paths -- colour-coded
+   category cards, each a short, scannable list of real course links
+   (title only, no paragraph bodies) rather than a flat grid of long
+   title+paragraph tiles. */
+.webinar-page__tracks-grid {
   margin-top: var(--space-7);
   margin-bottom: var(--space-6);
   display: grid;
-  gap: var(--space-6) var(--gutter);
+  gap: var(--gutter);
 }
 @media (min-width: 640px) {
-  .webinar-page__paths-grid {
+  .webinar-page__tracks-grid {
     grid-template-columns: repeat(2, 1fr);
   }
 }
 @media (min-width: 1000px) {
-  .webinar-page__paths-grid {
+  .webinar-page__tracks-grid {
     grid-template-columns: repeat(3, 1fr);
   }
 }
-.webinar-page__paths-grid h3 {
-  font-family: var(--font-display);
-  font-size: var(--fs-subhead);
-  font-weight: var(--fw-medium);
-  margin-block: var(--space-3) var(--space-2);
+.webinar-page__track {
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  overflow: hidden;
 }
-.webinar-page__paths-grid p {
+.webinar-page__track-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  background: var(--ivory-deep);
+  border-bottom: 1px solid var(--hairline);
+}
+.webinar-page__track-icon {
+  display: inline-flex;
+  color: var(--brass-deep);
+  flex-shrink: 0;
+}
+.webinar-page__track-head h3 {
+  font-family: var(--font-display);
   font-size: var(--fs-sm);
-  color: var(--fg-muted);
+  font-weight: var(--fw-medium);
+  flex: 1;
+}
+.webinar-page__track-count {
+  font-size: var(--fs-xs);
+  color: var(--fg-faint);
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  width: 1.6em;
+  height: 1.6em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.webinar-page__track ul {
+  padding: var(--space-2) var(--space-5) var(--space-4);
+}
+.webinar-page__track li {
+  border-top: 1px solid var(--hairline);
+}
+.webinar-page__track li:first-child {
+  border-top: none;
+}
+.webinar-page__track a {
+  display: block;
+  padding-block: var(--space-3);
+  font-size: var(--fs-sm);
+  color: var(--fg-soft);
+}
+.webinar-page__track a:hover {
+  color: var(--brass-deep);
 }
 .webinar-page__paths-note {
   max-width: 60ch;
   color: var(--fg-soft);
   margin-bottom: var(--space-6);
+}
+
+/* Sections F/G — short icon-chip cards instead of plain bullet rows */
+.webinar-page__fact-cards {
+  margin-top: var(--space-7);
+  display: grid;
+  gap: var(--space-4);
+}
+@media (min-width: 640px) {
+  .webinar-page__fact-cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (min-width: 1000px) {
+  .webinar-page__fact-cards {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+.webinar-page__fact-cards li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  font-size: var(--fs-sm);
+  color: var(--fg-soft);
+}
+.webinar-page__fact-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  width: 2.25rem;
+  height: 2.25rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--ivory-deep);
+  color: var(--brass-deep);
 }
 
 /* Section C — the video, a cinematic centerpiece independent of the flyer.
@@ -145,21 +239,30 @@
 .webinar-page__video-section {
   padding-top: 0;
 }
+.webinar-page__video-section .webinar-page__video-eyebrow {
+  text-align: center;
+  font-size: var(--fs-eyebrow);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--fg-faint);
+  margin-bottom: var(--space-4);
+}
 .webinar-page__video-frame {
   border-radius: var(--radius-lg);
   background: var(--ink);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 24px 64px -24px rgba(20, 17, 15, 0.45);
+  box-shadow: 0 32px 80px -24px rgba(20, 17, 15, 0.5);
   overflow: hidden;
 }
 /* Full container width (1480px) read as oversized on an actual laptop
    screen -- this caps it at a still-generous, cinematic size without
    touching how the video itself crops/fits (object-fit stays `cover`,
    the aspect-ratio is untouched). Full-width below this breakpoint, where
-   the container itself is already much narrower. */
+   the container itself is already much narrower. Widened from 920px so
+   the video reads as the page's centerpiece rather than a small inset. */
 @media (min-width: 900px) {
   .webinar-page__video-frame {
-    max-width: 920px;
+    max-width: 1100px;
     margin-inline: auto;
   }
 }
@@ -186,6 +289,12 @@
   font-size: var(--fs-sm);
   color: var(--fg-muted);
   max-width: 60ch;
+}
+@media (min-width: 900px) {
+  .webinar-page__video-section .webinar-page__video-caption {
+    text-align: center;
+    margin-inline: auto;
+  }
 }
 
 /* Section D — primary CTA */
@@ -230,28 +339,6 @@
   color: var(--fg-muted);
   padding-left: var(--space-4);
   border-left: 1px solid var(--hairline);
-}
-
-/* Sections F/G — plain editorial list, no badges/cards */
-.webinar-page__plain-list {
-  margin-top: var(--space-7);
-  display: grid;
-  gap: 0;
-  max-width: 68ch;
-  border-bottom: 1px solid var(--hairline);
-}
-@media (min-width: 760px) {
-  .webinar-page__plain-list {
-    max-width: none;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 0 var(--gutter);
-  }
-}
-.webinar-page__plain-list li {
-  padding-block: var(--space-4);
-  border-top: 1px solid var(--hairline);
-  font-size: var(--fs-body);
-  color: var(--fg-soft);
 }
 
 /* Section H — register: details, flyer, form */

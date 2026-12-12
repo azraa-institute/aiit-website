@@ -1875,6 +1875,94 @@ everything discussed, "including whatsapp and all." Did both:
   have no WhatsApp step at all (same grep-across-affiliates-module result
   as before, nothing to change there). Committed and pushed.
 
+### 2026-12-11/12 (same thread, later) — Webinar page restructure from a reference landing page, Quantum Computing catalogue confirmation, navbar font match from azraa.org
+
+Three more asks in the same ongoing thread:
+
+1. **Webinar page restructure, following a competitor reference
+   (`techcrush.pro/scholarship/apply`):** project owner said the webinar page
+   should look as organised/short/card-based as that page and asked me to
+   open it, screenshot it, and implement equivalent restructuring (UI only,
+   plus enlarging the video card if needed). Opened it in Chrome and
+   extracted the pattern: short icon-chip cards (not paragraphs) for
+   fact/criteria lists, a large centerpiece video card, and colour-grouped
+   category cards with short bullet lists for the course/track grid. Applied
+   to `apps/web/src/pages/WebinarPage.tsx`/`webinar-page.css`:
+   - New `apps/web/src/pages/WebinarPageIcons.tsx` -- a small 24x24 line-icon
+     set (house style matching the homepage's `RoadmapIcons.tsx`), used by
+     the two fact-card sections and the learning-tracks category headers.
+   - "Who should attend" and "What you'll gain from attending" changed from
+     plain `<ul>` bullet rows to icon-chip cards (`WEBINAR_WHY_ATTEND` in
+     `data/webinars.ts` gained a per-item `icon` field).
+   - Video frame widened 920px -> 1100px, plus a centered eyebrow label
+     above it ("AIIT Academy · Webinar preview").
+   - **"Explore all learning paths" rebuilt to read live from the real
+     course catalogue** (`useCourseList()`, the same hook `CoursesPage.data.ts`
+     already exposes) instead of the old hand-kept `WEBINAR_LEARNING_PATHS`
+     array, which had drifted stale (listed 3 courses that don't exist --
+     "Software Development", "Graphic & Web Design", "AI Engineering" --
+     and was missing 3 real ones -- Agentic AI, Digital Marketing, IT
+     Business Management, plus the newer CRM/Applied-AI/Lead-Gen courses).
+     Grouped by `CATALOGUE_CATEGORIES` (`data/catalogueCategories.ts`), each
+     course links to its real `/courses/{slug}` page. This was removed from
+     `data/webinars.ts` entirely -- no more hardcoded copy to go stale again.
+   - Caught and fixed a CSS specificity bug the same way as the earlier
+     header-form-width one: a global `.layout__main p { text-align: left }`
+     rule (global.css) was silently beating my new `.webinar-page__video-eyebrow`
+     / `.webinar-page__video-caption` centering because `p` (element) +
+     class outweighs a lone class selector. Fixed by scoping both to
+     `.webinar-page__video-section` ancestor. Lesson restated: a CSS fix
+     isn't verified by a screenshot that "looks right" alone -- check
+     `getComputedStyle` when a declared rule doesn't visibly apply.
+   - Live-verified end to end in the browser at `localhost:5173`: all card
+     sections render, video is visibly larger, clicking "Quantum Computing"
+     in the learning-tracks grid lands on its real course page.
+2. **"Quantum Computing is not part of the courses" -- checked, it already
+   was, nothing was missing.** Project owner believed it had been removed.
+   Checked the live production API (`GET /v1/courses` on
+   `aiit-api.onrender.com`) directly: 15 courses returned, including
+   `quantum-computing-fundamentals`, correctly categorised under "Emerging &
+   Advanced Computing". Its own detail page
+   (`aiit.network/courses/quantum-computing-fundamentals`) renders fully
+   (cover image, ₹15,645, Enroll button). The real reason it wasn't obviously
+   visible: the public `/courses` page defaults to 6-per-page "Featured"
+   sorting and Quantum Computing sits on **page 2**, not page 1 -- confirmed
+   by paging through live in Chrome, and confirmed again filtering by its
+   category (correctly shows 2 courses: Quantum Computing + Edge Computing &
+   IoT Systems). No backend/database change was needed -- this was a
+   visibility/sort-order perception issue, not a missing-course bug. The
+   webinar-page restructure above (#1) incidentally also fixes this for that
+   one page permanently, since it now reads the real catalogue instead of a
+   stale static list.
+3. **Navbar font matched to azraa.org, at the owner's request.** Opened
+   azraa.org in Chrome and read the nav links' `getComputedStyle` directly
+   (not a guess from the screenshot) -- Google Font **Slabo 13px**, weight
+   400, loaded alongside Bree Serif. Applied it narrowly:
+   - `apps/web/index.html`'s existing single Google Fonts request gained
+     `&family=Slabo+13px` (single weight, no range to specify).
+   - `.site-header__nav` (`header.css`, desktop nav labels) and
+     `.mobile-menu__label` (`mobile-menu.css`, same nav's mobile variant)
+     switched from `'Source Serif 4'` to `'Slabo 13px'`.
+   - When the owner then pointed at the webinar page's own H1 ("Your Tech
+     Career Could Start With One Free Webinar.") and said "use that for this
+     too": added an optional `className` prop to the shared `PageBanner`
+     component (`components/layout/PageBanner.tsx`) rather than changing its
+     default font for every page that uses it, then scoped the override to
+     just `.webinar-page__banner .page-banner__title` in `webinar-page.css`.
+     Every other page's `PageBanner` title (About, FAQs, course pages, etc.)
+     is untouched -- still `--font-display`/Source Serif 4, the site's wider
+     display identity, which this round deliberately left alone everywhere
+     else.
+   - Verified `document.fonts` shows `"Slabo 13px" ... loaded` and the
+     mobile menu/webinar title render visibly differently (flatter slab
+     serif) than before.
+
+Committed as a single round (webinar restructure + Quantum Computing
+confirmation incidental fix + navbar/title font match) and pushed to
+`origin/main` -- see commit hash/CI result in the next log entry once
+confirmed. The still-separate, still-uncommitted 2026-12-03 de-branding
+round was again deliberately left out of this commit.
+
 ### 2026-12-03 — De-brand "AIIT Bangalore MBA Certification Program", consolidate under Technology & Business Management, logo bump, dual-currency catalog
 
 Project owner gave four asks across one message plus two mid-turn

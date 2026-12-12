@@ -14,12 +14,16 @@ interface PageBannerProps {
    * default for every page.
    */
   titleWidth?: 'default' | 'wide';
+  /** Extra class on the <header> root, for a page-scoped CSS override
+   * (e.g. a different title typeface for just that one page) rather than
+   * changing this shared component's default for every page that uses it. */
+  className?: string;
 }
 
 /** The restrained header block for non-hero interior pages. */
-export function PageBanner({ eyebrow, title, intro, titleWidth = 'default' }: PageBannerProps) {
+export function PageBanner({ eyebrow, title, intro, titleWidth = 'default', className }: PageBannerProps) {
   return (
-    <header className="page-banner">
+    <header className={cn('page-banner', className)}>
       <div className="container container--wide">
         {eyebrow && <p className="eyebrow page-banner__eyebrow">{eyebrow}</p>}
         <h1 className={cn('page-banner__title', titleWidth === 'wide' && 'page-banner__title--wide')}>{title}</h1>

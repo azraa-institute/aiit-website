@@ -1,15 +1,20 @@
+import { useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import type { PublicWebinar } from '@aiit/shared';
 import { Layout } from '@/components/layout/Layout';
 import { PageBanner } from '@/components/layout/PageBanner';
 import { Seo, organizationLd } from '@/lib/Seo';
 import { useScrollReveal } from '@/lib/useScrollReveal';
 import { useApiFetch } from '@/lib/useApiFetch';
-import { LIVE_EVENTS, WEBINAR_LEARNING_PATHS, WEBINAR_ROADMAP, WEBINAR_WHY_ATTEND } from '@/data/webinars';
+import { LIVE_EVENTS, WEBINAR_ROADMAP, WEBINAR_WHY_ATTEND } from '@/data/webinars';
+import { CATALOGUE_CATEGORIES } from '@/data/catalogueCategories';
 import { Section, SectionHeading } from '@/components/primitives/Section';
 import { Plate } from '@/components/primitives/Plate';
 import { Countdown } from '@/components/common/Countdown';
 import { Button } from '@/components/primitives/Button';
 import { WebinarRegisterForm } from '@/components/common/WebinarRegisterForm';
+import { WebinarGlyph, CATEGORY_ICON } from './WebinarPageIcons';
+import { useCourseList } from './CoursesPage.data';
 import { assetUrl } from '@/lib/assetUrl';
 import { cn } from '@/lib/cn';
 import './webinar-page.css';
@@ -37,7 +42,23 @@ function MetaRow({ w }: { w: PublicWebinar }) {
 
 export default function WebinarPage() {
   const state = useApiFetch<PublicWebinar[]>('/webinars');
-  useScrollReveal([state.status]);
+  // Learning tracks below are grouped live from the real course catalogue
+  // (the same `/courses` the Courses page itself reads) rather than a
+  // hand-kept copy, so a new or removed course always reflects here too.
+  const courseList = useCourseList();
+  const learningTracks = useMemo(() => {
+    if (courseList.status !== 'ready') return [];
+    const byCategory = new Map<string, { slug: string; name: string; courses: { title: string; slug: string }[] }>();
+    for (const c of courseList.courses) {
+      const key = c.catalogueCategorySlug;
+      if (!byCategory.has(key)) byCategory.set(key, { slug: key, name: c.catalogueCategoryName, courses: [] });
+      byCategory.get(key)!.courses.push({ title: c.title, slug: c.slug });
+    }
+    return CATALOGUE_CATEGORIES.map((cat) => byCategory.get(cat.slug)).filter(
+      (t): t is NonNullable<typeof t> => !!t && t.courses.length > 0,
+    );
+  }, [courseList]);
+  useScrollReveal([state.status, learningTracks.length]);
 
   if (state.status === 'loading') {
     return (
@@ -80,7 +101,13 @@ export default function WebinarPage() {
       />
 
       {/* B — Title and introduction */}
-      <PageBanner eyebrow={w.kicker} title={w.title} intro={w.summary} titleWidth="wide" />
+      <PageBanner
+        eyebrow={w.kicker}
+        title={w.title}
+        intro={w.summary}
+        titleWidth="wide"
+        className="webinar-page__banner"
+      />
       <Section tone="paper" size="tight" className="webinar-page__meta-section">
         <div className="container container--wide">
           <MetaRow w={w} />
@@ -129,6 +156,7 @@ export default function WebinarPage() {
       {/* C — Full-width, independent video */}
       <Section tone="paper" size="tight" className="webinar-page__video-section">
         <div className="container container--wide">
+          <p className="webinar-page__video-eyebrow">AIIT Academy &middot; Webinar preview</p>
           <div className="webinar-page__video-frame" data-reveal>
             {w.videoUrl ? (
               <video
@@ -191,41 +219,60 @@ export default function WebinarPage() {
         </div>
       </Section>
 
-      {/* Explore all AIIT Academy technology learning paths */}
-      <Section tone="ivory" size="default" hairline>
-        <div className="container container--wide">
-          <SectionHeading
-            align="start"
-            title="Explore all these technology learning paths at AIIT Academy"
-            intro="One academy. Multiple technology pathways. Your next move starts with choosing the skills you want to build."
-          />
-          <div className="webinar-page__paths-grid">
-            {WEBINAR_LEARNING_PATHS.map((path, i) => (
-              <div key={path.title} data-reveal>
-                <span className="index-num">{String(i + 1).padStart(2, '0')}</span>
-                <h3>{path.title}</h3>
-                <p>{path.body}</p>
-              </div>
-            ))}
+      {/* Explore all AIIT Academy technology learning paths — grouped live
+          from the real course catalogue (see learningTracks above), so every
+          course a learner can actually enroll in shows up here, grouped the
+          same way the Courses page itself groups them. */}
+      {learningTracks.length > 0 && (
+        <Section tone="ivory" size="default" hairline>
+          <div className="container container--wide">
+            <SectionHeading
+              align="start"
+              title="Explore all these technology learning paths at AIIT Academy"
+              intro="One academy. Multiple technology pathways. Your next move starts with choosing the skills you want to build."
+            />
+            <div className="webinar-page__tracks-grid">
+              {learningTracks.map((track) => (
+                <div key={track.slug} className="webinar-page__track" data-reveal>
+                  <div className="webinar-page__track-head">
+                    <span className="webinar-page__track-icon">
+                      <WebinarGlyph name={CATEGORY_ICON[track.slug] ?? 'spark'} />
+                    </span>
+                    <h3>{track.name}</h3>
+                    <span className="webinar-page__track-count">{track.courses.length}</span>
+                  </div>
+                  <ul role="list">
+                    {track.courses.map((c) => (
+                      <li key={c.slug}>
+                        <Link to={`/courses/${c.slug}`}>{c.title}</Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+            <p className="webinar-page__paths-note">
+              Not sure which field to choose? That&apos;s exactly why you should attend the free webinar. Explore your
+              options, ask questions and get guidance on the programme that best fits your interests and goals.
+            </p>
+            <Button as="link" to="/webinar/register" variant="secondary" arrow>
+              Claim my free webinar seat now
+            </Button>
           </div>
-          <p className="webinar-page__paths-note">
-            Not sure which field to choose? That&apos;s exactly why you should attend the free webinar. Explore your
-            options, ask questions and get guidance on the programme that best fits your interests and goals.
-          </p>
-          <Button as="link" to="/webinar/register" variant="secondary" arrow>
-            Claim my free webinar seat now
-          </Button>
-        </div>
-      </Section>
+        </Section>
+      )}
 
       {/* F — Who should attend */}
       <Section tone="ivory" size="default" hairline>
         <div className="container container--wide">
           <SectionHeading align="start" title="Who should attend" />
-          <ul className="webinar-page__plain-list" role="list">
+          <ul className="webinar-page__fact-cards" role="list">
             {w.audience.map((a) => (
               <li key={a} data-reveal>
-                {a}
+                <span className="webinar-page__fact-icon">
+                  <WebinarGlyph name="person" />
+                </span>
+                <span>{a}</span>
               </li>
             ))}
           </ul>
@@ -236,10 +283,13 @@ export default function WebinarPage() {
       <Section tone="paper" size="default" hairline>
         <div className="container container--wide">
           <SectionHeading align="start" title="What you'll gain from attending" />
-          <ul className="webinar-page__plain-list" role="list">
+          <ul className="webinar-page__fact-cards" role="list">
             {WEBINAR_WHY_ATTEND.map((a) => (
-              <li key={a} data-reveal>
-                {a}
+              <li key={a.text} data-reveal>
+                <span className="webinar-page__fact-icon">
+                  <WebinarGlyph name={a.icon} />
+                </span>
+                <span>{a.text}</span>
               </li>
             ))}
           </ul>

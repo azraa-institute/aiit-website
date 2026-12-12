@@ -153,7 +153,8 @@
 }
 .mobile-menu__label {
   flex: 1;
-  font-family: 'Source Serif 4', var(--font-display);
+  /* Matches .site-header__nav (header.css) -- same navbar, mobile variant. */
+  font-family: 'Slabo 13px', var(--font-display);
   font-weight: var(--fw-medium);
   font-size: clamp(1rem, 0.9rem + 0.9vw, 1.25rem);
   line-height: 1.1;

@@ -3,6 +3,7 @@ import type { Webinar, WebinarRegistration } from '@prisma/client';
 import { PrismaService } from '../../common/prisma/prisma.service';
 import { EmailService } from '../../common/email/email.service';
 import { brandedEmailHtml } from '../../common/email/branded-email';
+import { escapeHtml } from '../../common/email/escape-html';
 
 type ReminderKind = '24h' | '30m';
 
@@ -24,16 +25,41 @@ export class WebinarNotificationsService {
   ) {}
 
   async sendConfirmation(registration: WebinarRegistration, webinar: Webinar): Promise<void> {
-    const when = webinar.startsAt ? formatWhen(webinar.startsAt) : webinar.scheduleNote;
+    // Reads fine appended after a comma when it's an actual date
+    // ("...has been received, Monday, December 1, 2026 at 10:00 AM."), but
+    // webinar.scheduleNote ("To be announced") doesn't -- that one needs
+    // its own sentence instead.
+    const when = webinar.startsAt
+      ? `, ${formatWhen(webinar.startsAt)}`
+      : `. ${webinar.scheduleNote ?? 'The date and time will be announced soon'}`;
     const ctaUrl = webinar.joinUrl ?? `${webOrigin()}/webinar`;
     const ctaLabel = webinar.joinUrl ? 'View your join link' : 'View webinar details';
+    // First name only, for a warmer subject/greeting -- same splitting
+    // convention as elsewhere this codebase derives a first name from a
+    // single free-text "name" field. ".trim()" first so a leading-space
+    // name doesn't produce an empty first "word".
+    const firstName = registration.name.trim().split(/\s+/)[0] || registration.name;
     try {
       await this.email.send({
+        // Stripped of CR/LF for the same header-injection reason
+        // forms/webinar/webinar.service.ts already sanitizes dto.name
+        // before putting it in a subject line.
+        subject: `${firstName.replace(/[\r\n]+/g, ' ')}, You're Registered! (Important Info Inside — Please Read) 🔔`,
         to: registration.email,
-        subject: `You're registered: ${webinar.title}`,
         html: brandedEmailHtml({
-          heading: "You're registered!",
-          intro: `Thanks for registering for "${webinar.title}", ${when}. We'll email the join link and a reminder before it starts.`,
+          heading: `${escapeHtml(firstName)}, you're registered!`,
+          intro: `Your registration for "${escapeHtml(webinar.title)}" has been received${when}. We'll email you the join link and a reminder before it starts.`,
+          bodyHtml: `
+            <p style="margin:0 0 16px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#14110f;text-align:left;">
+              Hello ${escapeHtml(registration.name)},
+            </p>
+            <p style="margin:0 0 16px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#14110f;text-align:left;">
+              We've seen what's possible for learners who started exactly where you are now: curious about technology, ready to learn, and looking for the right next step. This free session is built to help you find that path, with real guidance on choosing a programme and starting your journey with AIIT.
+            </p>
+            <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#14110f;text-align:left;font-weight:bold;">
+              Important: keep an eye on this inbox. Your exact date, time and join link will follow here as soon as they're confirmed.
+            </p>
+          `,
           ctaLabel,
           ctaUrl,
           footerNote: `You're receiving this because you registered for an AIIT webinar with ${registration.email}.`,

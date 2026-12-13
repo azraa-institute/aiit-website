@@ -39,10 +39,12 @@ describe('WebinarNotificationsService', () => {
 
   describe('sendConfirmation', () => {
     it('emails the registrant and records confirmationSentAt', async () => {
-      const registration = { id: 'reg-1', email: 'ada@example.com' };
+      const registration = { id: 'reg-1', email: 'ada@example.com', name: 'Ada Lovelace' };
       await service.sendConfirmation(registration as never, WEBINAR as never);
 
-      expect(email.send).toHaveBeenCalledWith(expect.objectContaining({ to: 'ada@example.com' }));
+      expect(email.send).toHaveBeenCalledWith(
+        expect.objectContaining({ to: 'ada@example.com', subject: expect.stringContaining('Ada,') }),
+      );
       expect(prisma.webinarRegistration.update).toHaveBeenCalledWith({
         where: { id: 'reg-1' },
         data: { confirmationSentAt: expect.any(Date) },
@@ -51,7 +53,7 @@ describe('WebinarNotificationsService', () => {
 
     it('does not throw, and leaves confirmationSentAt unset, if the email send itself fails', async () => {
       email.send.mockRejectedValueOnce(new Error('network down'));
-      const registration = { id: 'reg-1', email: 'ada@example.com' };
+      const registration = { id: 'reg-1', email: 'ada@example.com', name: 'Ada Lovelace' };
 
       await expect(service.sendConfirmation(registration as never, WEBINAR as never)).resolves.toBeUndefined();
       expect(prisma.webinarRegistration.update).not.toHaveBeenCalled();

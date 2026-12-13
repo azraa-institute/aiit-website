@@ -14,6 +14,7 @@ describe('WebinarController', () => {
     webinarSlug: 'mastering-modern-information-technology',
     name: 'Ada Lovelace',
     email: 'ada@example.com',
+    whatsapp: '+15551234567',
     region: 'west-africa',
     persona: 'student',
     turnstileToken: 'tok',

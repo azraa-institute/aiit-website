@@ -48,7 +48,7 @@ export function WebinarRegisterForm({
           webinarSlug: webinar.slug,
           name,
           email,
-          whatsapp: whatsapp || undefined,
+          whatsapp,
           region,
           persona,
           turnstileToken,
@@ -63,7 +63,12 @@ export function WebinarRegisterForm({
   }
 
   const canSubmit =
-    name.trim().length > 0 && email.trim().length > 0 && region.length > 0 && persona.length > 0 && turnstileToken.length > 0;
+    name.trim().length > 0 &&
+    email.trim().length > 0 &&
+    whatsapp.trim().length > 0 &&
+    region.length > 0 &&
+    persona.length > 0 &&
+    turnstileToken.length > 0;
 
   return (
     <form
@@ -99,7 +104,8 @@ export function WebinarRegisterForm({
       <TextField
         label="WhatsApp number"
         name="whatsapp"
-        hint="Optional, for the joining link"
+        required
+        hint="For the joining link"
         value={whatsapp}
         onChange={(e) => setWhatsapp(e.target.value)}
       />

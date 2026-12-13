@@ -1,4 +1,4 @@
-import { IsEmail, IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
+import { IsEmail, IsIn, IsNotEmpty, IsString, MaxLength } from 'class-validator';
 
 const REGIONS = [
   'west-africa',
@@ -23,10 +23,10 @@ export class RegisterWebinarDto {
   @IsEmail()
   email!: string;
 
-  @IsOptional()
+  @IsNotEmpty()
   @IsString()
   @MaxLength(40)
-  whatsapp?: string;
+  whatsapp!: string;
 
   @IsIn(REGIONS)
   region!: string;

@@ -514,14 +514,11 @@
 /* ---- Tables ---- */
 .adm-tablewrap {
   overflow-x: auto;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  box-shadow: var(--shadow-soft);
 }
 .adm-table {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
   font-size: 0.875rem;
   color: var(--ink);
 }
@@ -542,12 +539,6 @@
   padding: 1rem var(--space-4);
   text-align: left;
   vertical-align: middle;
-  /* Deliberately lighter than the tablewrap's own outer border (--line) --
-     a quiet row divider, not a structural edge. */
-  border-bottom: 1px solid rgba(20, 17, 15, 0.08);
-}
-.adm-table tbody tr:last-child td {
-  border-bottom: none;
 }
 .adm-table td .adm-muted {
   font-size: var(--fs-xs);
@@ -559,12 +550,55 @@
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
-.adm-table--rows tbody tr {
-  background: var(--surface);
+/* Each row reads as its own separated card -- border-spacing supplies the
+   gap between rows (and below the header), while background/shadow/radius
+   are set per-cell rather than on <tr> itself, since box-shadow on a table
+   row is unreliable across browsers. Adjacent cells touch horizontally
+   (0 column gap) so same-colour shadows between them simply overlap
+   invisibly, leaving only the row's outer edge visibly "lifted". */
+.adm-table--rows {
+  border-spacing: 0 var(--space-2);
 }
-.adm-table--rows tbody tr:hover,
-.adm-table--rows tbody tr.is-selected {
-  background: rgba(20, 17, 15, 0.035);
+.adm-table--rows tbody tr td {
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+}
+.adm-table--rows tbody tr:hover td,
+.adm-table--rows tbody tr.is-selected td {
+  background: rgba(20, 17, 15, 0.025);
+}
+.adm-table--rows tbody tr td:first-child {
+  border-top-left-radius: var(--radius-lg);
+  border-bottom-left-radius: var(--radius-lg);
+}
+.adm-table--rows tbody tr td:last-child {
+  border-top-right-radius: var(--radius-lg);
+  border-bottom-right-radius: var(--radius-lg);
+}
+/* Inside a table a status reads as a quiet dot + label instead of the
+   bordered pill used elsewhere (webinar/class/course cards) -- colour is
+   inherited via currentColor from each page's own .adm-status--* variant,
+   so the existing per-status colour coding is untouched. */
+.adm-table .adm-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+.adm-table .adm-status::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: currentColor;
 }
 .adm-linkbtn {
   color: var(--brass-deep);

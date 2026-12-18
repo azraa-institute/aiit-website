@@ -111,15 +111,15 @@ export default function MbaProgramPage() {
   return (
     <Layout>
       <Seo
-        title="AIIT Bangalore MBA Certification Program"
-        description="Three modular, one-month, tool-based certification courses for first-year MBA students: Applied AI for Markets & Finance, CRM Professional Certification, and Strategic Lead Generation & Growth Marketing."
+        title="Technology & Business Management Bundle Checkout"
+        description="Three modular, one-month, tool-based courses open to any learner: Applied AI for Markets & Finance, CRM Professional Certification, and Strategic Lead Generation & Growth Marketing. Redeem a promo code to bundle them together."
         path="/mba-certification-program"
         jsonLd={organizationLd()}
       />
       <PageBanner
-        eyebrow="AIIT Bangalore"
-        title="MBA Certification Program"
-        intro="Three modular, one-month, tool-based certification courses for first-year MBA students, delivered live by AIIT instructors online."
+        eyebrow="Technology & Business Management"
+        title="Course Bundle Checkout"
+        intro="Three modular, one-month, tool-based courses, delivered live by AIIT instructors online and open to any learner. Pick the courses you want and redeem a promo code to check out together."
         titleWidth="wide"
       />
 

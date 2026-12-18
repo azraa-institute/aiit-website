@@ -20,3 +20,9 @@ docs/
 
 # Large original design sources (covers, brand art) -- not app assets
 design-sources/
+
+# Internal pricing reference doc, not app code
+/mba-certification-program/
+
+# Marketing flyer/catalog deliverables, not app code
+/marketing-materials/

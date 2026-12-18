@@ -544,9 +544,10 @@ model Order {
   @@schema("public")
 }
 
-// ---- MBA certification program: promo-code bundle checkout ----
+// ---- Course bundle checkout: promo-code bundle checkout ----
 // A single admin-generated code, scoped to an exact set of courses (the 3
-// AIIT Bangalore MBA courses), capped at a maximum number of successful
+// Technology & Business Management courses built for a partner institution's
+// certification contract), capped at a maximum number of successful
 // (paid) redemptions. INR/Razorpay-only by product decision -- `currency`
 // is stored rather than hardcoded so the model doesn't silently assume INR
 // if this is ever reused. Never exposed on any public endpoint except the

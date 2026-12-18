@@ -706,9 +706,10 @@ export const COURSES: CourseSeed[] = [
     publishedAt: '2026-07-07',
   },
 
-  // AIIT Bangalore MBA Certification Program -- 3 modular, one-month,
-  // tool-based courses for first-year MBA students. Real cover banners
-  // (project-owner-supplied) live at apps/web/public/assets/courses/.
+  // Technology & Business Management courses -- 3 modular, one-month,
+  // tool-based courses open to all learners, not tied to any one partner
+  // institution. Real cover banners (project-owner-supplied) live at
+  // apps/web/public/assets/courses/.
   {
     slug: 'applied-ai-for-markets-and-finance',
     title: 'Applied AI for Markets & Finance',
@@ -725,9 +726,9 @@ export const COURSES: CourseSeed[] = [
       { name: 'AI Dashboards', type: 'tool', icon: 'chart', tier: 'optional' },
     ],
     summary:
-      'A 4-week, tool-based introduction to using AI for market research and financial analysis, for first-year MBA students.',
+      'A 4-week, tool-based introduction to using AI for market research and financial analysis.',
     description:
-      'Part of the AIIT Bangalore MBA Certification Program. Participants survey today\'s leading AI tools (ChatGPT, Claude, Copilot and finance-specific AI platforms), then apply them to real market-research and financial-analysis workflows: sentiment analysis, competitor research, trend forecasting, budgeting and risk scoring. The course closes with a capstone AI-powered market/finance mini-workflow and a look at the limitations and responsible use of financial AI.',
+      'Participants survey today\'s leading AI tools (ChatGPT, Claude, Copilot and finance-specific AI platforms), then apply them to real market-research and financial-analysis workflows: sentiment analysis, competitor research, trend forecasting, budgeting and risk scoring. The course closes with a capstone AI-powered market/finance mini-workflow and a look at the limitations and responsible use of financial AI.',
     priceUsdCents: 15000,
     priceWasUsdCents: null,
     pricing: 'paid',
@@ -748,8 +749,8 @@ export const COURSES: CourseSeed[] = [
       'Build a small AI-powered market/finance workflow end to end',
       'Recognize the bias and limitations of financial AI tools',
     ],
-    requirements: ['Basic computer literacy', 'First-year MBA student (or equivalent)', 'Access to a computer with internet connectivity'],
-    audience: ['First-year MBA students', 'Finance and markets professionals exploring AI tools'],
+    requirements: ['Basic computer literacy', 'Access to a computer with internet connectivity'],
+    audience: ['Anyone wanting practical AI skills for markets and finance', 'Finance and markets professionals exploring AI tools'],
     toolsCovered: ['ChatGPT', 'Claude', 'Copilot', 'AI Dashboards'],
     certification: 'Certificate included · Certified by AIIT · PC or Mobile',
     status: 'published',
@@ -802,9 +803,9 @@ export const COURSES: CourseSeed[] = [
   {
     slug: 'strategic-lead-generation-and-growth-marketing',
     title: 'Strategic Lead Generation & Growth Marketing',
-    categoryKey: 'cat-digital-marketing',
+    categoryKey: 'cat-it-business',
     domainSlug: null,
-    catalogueCategory: 'digital-business-marketing',
+    catalogueCategory: 'technology-management-business',
     technologies: [
       { name: 'LinkedIn Prospecting', type: 'platform', icon: 'megaphone', tier: 'core' },
       { name: 'Google Ads', type: 'platform', icon: 'megaphone', tier: 'core' },
@@ -816,7 +817,7 @@ export const COURSES: CourseSeed[] = [
     summary:
       'A 4-week, tool-based lead generation and growth marketing track covering funnels, channels, outbound and CRM integration.',
     description:
-      'Part of the AIIT Bangalore MBA Certification Program. Participants build an ideal-customer-profile and buyer-persona worksheet, plan a multi-channel lead generation strategy across SEO, content, LinkedIn and paid ads, then run outbound campaigns (cold email sequencing and LinkedIn outreach) synced into a CRM of their choice. The course closes with landing-page optimisation, A/B testing and lead scoring, and a capstone go-to-market plan.',
+      'Participants build an ideal-customer-profile and buyer-persona worksheet, plan a multi-channel lead generation strategy across SEO, content, LinkedIn and paid ads, then run outbound campaigns (cold email sequencing and LinkedIn outreach) synced into a CRM of their choice. The course closes with landing-page optimisation, A/B testing and lead scoring, and a capstone go-to-market plan.',
     priceUsdCents: 15000,
     priceWasUsdCents: null,
     pricing: 'paid',

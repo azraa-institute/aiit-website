@@ -68,6 +68,15 @@
 }
 .adm-page__head > div:first-child a {
   color: inherit;
+  /* The global reset strips underline/color from every <a> -- restore a
+     visible affordance here so an inline link doesn't read as plain text. */
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-color: currentColor;
+}
+.adm-page__head > div:first-child a:hover,
+.adm-page__head > div:first-child a:focus-visible {
+  color: var(--shell-accent);
 }
 @media (max-width: 900px) {
   .adm-page__head > div:first-child {

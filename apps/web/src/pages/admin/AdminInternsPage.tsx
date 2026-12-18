@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import type { CreateInternInput, Intern, InternStatus, Paginated, UpdateInternInput } from '@aiit/shared';
 import { apiFetch } from '@/lib/api';
 import { cn } from '@/lib/cn';
@@ -258,7 +258,10 @@ export default function AdminInternsPage() {
           <p className="adm-intro">
             Every internship offered, across every university, with its HR reference number — the same reference
             number that appears on the offer letter and can be typed into the public{' '}
-            <code>/verify-internship</code> page to confirm it&apos;s genuine. Each record is
+            <Link to="/verify-internship" target="_blank" rel="noopener noreferrer">
+              <code>/verify-internship</code>
+            </Link>{' '}
+            page to confirm it&apos;s genuine. Each record is
             cryptographically signed; editing it here keeps that signature valid, editing the database directly
             would not.
           </p>

@@ -20,6 +20,7 @@ const ADMIN_NAV: StaffNavItem[] = [
       { to: '/admin/instructors', label: 'Instructors' },
       { to: '/admin/admins', label: 'Admins' },
       { to: '/admin/affiliates', label: 'Affiliates' },
+      { to: '/admin/interns', label: 'Interns' },
     ],
   },
   {

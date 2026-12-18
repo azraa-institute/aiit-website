@@ -29,3 +29,4 @@ export * from './payment';
 export * from './quill';
 export * from './blog';
 export * from './webinar';
+export * from './intern';

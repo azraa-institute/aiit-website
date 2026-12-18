@@ -130,8 +130,17 @@
     <!-- No static description/og:* tags: see Seo.tsx. Keep head comments short -- a non-JS bot has scraped a long one here before and shown it as the page description. -->
     <!-- Google Search Console ownership verification -- keep permanently; see /googleadefb798b5f3ca8c.html for the other verification method. -->
     <meta name="google-site-verification" content="jHYril7l4HA_3GkDxvdVhxtnZfWP-6FDyFLTITrTBZI" />
+    <!-- Meta Pixel: the JS-driven part loads unconditionally from React
+         (components/layout/MetaPixel.tsx, also fires PageView on every SPA route
+         change, which a static snippet here couldn't do) -- see the <noscript>
+         fallback at the top of <body> (an <img> can't legally sit inside a
+         <head>-level <noscript>, so it can't live here too). -->
   </head>
   <body>
+    <!-- Meta Pixel no-JS fallback. -->
+    <noscript><img height="1" width="1" style="display:none"
+    src="https://www.facebook.com/tr?id=1640671727365360&ev=PageView&noscript=1"
+    /></noscript>
     <div id="root"></div>
     <div id="splash" role="status" aria-label="Loading AIIT">
       <div>

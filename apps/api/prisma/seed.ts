@@ -1,8 +1,11 @@
+import { randomUUID } from 'node:crypto';
 import { PrismaClient, type Prisma } from '@prisma/client';
 import { DOMAINS } from './seed-data/domains';
 import { CATEGORIES } from './seed-data/categories';
 import { COURSES, type CourseSeed } from './seed-data/courses';
 import { ASSIGNMENTS } from './seed-data/assignments';
+import { INTERNS } from './seed-data/interns';
+import { signIntern } from '../src/modules/interns/interns.crypto';
 
 const prisma = new PrismaClient();
 
@@ -71,8 +74,39 @@ async function main(): Promise<void> {
     }
   }
 
+  // Re-signs on every seed run (not just the first), so re-running the seed
+  // after a secret rotation keeps these rows' signatures in sync -- same
+  // reasoning as InternsService.update() re-signing on every write.
+  for (const intern of INTERNS) {
+    const existing = await prisma.intern.findUnique({ where: { referenceNumber: intern.referenceNumber } });
+    const id = existing?.id ?? randomUUID();
+    const signed = {
+      referenceNumber: intern.referenceNumber,
+      fullName: intern.fullName,
+      position: intern.position,
+      startDate: new Date(intern.startDate),
+      endDate: new Date(intern.endDate),
+      status: existing?.status ?? ('offered' as const),
+    };
+    const data = {
+      ...signed,
+      email: intern.email,
+      university: intern.university,
+      location: intern.location,
+      supervisorName: intern.supervisorName,
+      offerDate: new Date(intern.offerDate),
+      signature: signIntern({ id, ...signed }),
+      signatureVersion: 1,
+    };
+    if (existing) {
+      await prisma.intern.update({ where: { id }, data });
+    } else {
+      await prisma.intern.create({ data: { id, ...data } });
+    }
+  }
+
   console.log(
-    `Seeded ${DOMAINS.length} domains, ${CATEGORIES.length} categories, ${COURSES.length} courses, ${ASSIGNMENTS.length} assignments.`,
+    `Seeded ${DOMAINS.length} domains, ${CATEGORIES.length} categories, ${COURSES.length} courses, ${ASSIGNMENTS.length} assignments, ${INTERNS.length} intern records.`,
   );
 }
 

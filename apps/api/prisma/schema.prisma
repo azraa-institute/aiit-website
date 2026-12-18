@@ -729,6 +729,59 @@ model Certificate {
   @@schema("public")
 }
 
+// ---- HR: internship records ----
+// External university candidates (Symbiosis Institute of Technology interns,
+// to start) tracked purely for HR documentation and public verification --
+// not learner-portal accounts, so no userId/Profile relation: an intern may
+// never sign up on the platform at all. Reference numbers follow the existing
+// manual HR scheme ("AZRAA/HR/INTERN/<year>/<NNN>"), assigned when the offer
+// letter is written (outside this app) and then typed into this record --
+// not generated here, since the offer letter is the actual source of truth
+// for the next number in sequence.
+enum InternStatus {
+  offered
+  accepted
+  active
+  completed
+  withdrawn
+
+  @@schema("public")
+}
+
+model Intern {
+  id              String       @id @default(uuid()) @db.Uuid
+  referenceNumber String       @unique @map("reference_number")
+  fullName        String       @map("full_name")
+  email           String?
+  position        String
+  university      String?
+  location        String?
+  supervisorName  String?      @map("supervisor_name")
+  offerDate       DateTime?    @map("offer_date") @db.Date
+  startDate       DateTime?    @map("start_date") @db.Date
+  endDate         DateTime?    @map("end_date") @db.Date
+  status          InternStatus @default(offered)
+  statusNote      String?      @map("status_note")
+  // Tamper-evidence, not confidentiality: HMAC-SHA256 over the row's identity
+  // fields, keyed with a server-only secret (INTERN_SIGNING_SECRET, never sent
+  // to a client) -- see InternsService.sign()/verifyByReferenceNumber(). Kept
+  // in sync on every create/update that goes through the service; a row
+  // changed directly in the database (bypassing the app) would desync this
+  // from the data, which is exactly the tamper this field exists to catch.
+  // Nobody can forge a matching signature for altered data without the
+  // secret, so the public verify endpoint recomputes and compares rather
+  // than trusting the stored row at face value.
+  signature        String    @map("signature")
+  // Which secret/payload shape produced `signature`, so a future secret
+  // rotation can re-sign old rows in a migration instead of breaking them.
+  signatureVersion Int       @default(1) @map("signature_version")
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("interns")
+  @@schema("public")
+}
+
 // ---- Learner portal: notifications ----
 // No self-insert RLS policy, deliberately -- a notification only ever comes
 // from NotificationsService.create(), called by the API's other services

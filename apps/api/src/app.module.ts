@@ -29,6 +29,7 @@ import { MemoryCacheModule } from './common/cache/memory-cache.service';
 import { R2Module } from './common/r2/r2.service';
 import { WebinarsModule } from './modules/webinars/webinars.module';
 import { CartModule } from './modules/cart/cart.module';
+import { InternsModule } from './modules/interns/interns.module';
 
 @Module({
   imports: [
@@ -74,6 +75,7 @@ import { CartModule } from './modules/cart/cart.module';
     QuillModule,
     WebinarsModule,
     CartModule,
+    InternsModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })

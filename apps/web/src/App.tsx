@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { Routes, Route, Navigate, useParams } from 'react-router-dom';
 import { ScrollToTop } from '@/components/layout/ScrollToTop';
+import { MetaPixel } from '@/components/layout/MetaPixel';
 import { RouteFallback } from '@/components/layout/RouteFallback';
 import { ChunkErrorBoundary, CHUNK_RELOAD_FLAG } from '@/components/layout/ChunkErrorBoundary';
 import { AuthProvider } from '@/lib/AuthContext';
@@ -63,6 +64,7 @@ const ContactPage = lazy(() => import('@/pages/ContactPage'));
 const NewsletterConfirmPage = lazy(() => import('@/pages/NewsletterConfirmPage'));
 const NewsletterUnsubscribePage = lazy(() => import('@/pages/NewsletterUnsubscribePage'));
 const VerifyCertificatePage = lazy(() => import('@/pages/VerifyCertificatePage'));
+const VerifyInternshipPage = lazy(() => import('@/pages/VerifyInternshipPage'));
 const ShopPage = lazy(() => import('@/pages/ShopPage'));
 const ProductDetailPage = lazy(() => import('@/pages/ProductDetailPage'));
 const InstructorsPage = lazy(() => import('@/pages/InstructorsPage'));
@@ -97,6 +99,7 @@ const AdminStudentsPage = lazy(() => import('@/pages/admin/AdminStudentsPage'));
 const AdminInstructorsPage = lazy(() => import('@/pages/admin/AdminInstructorsPage'));
 const AdminAdminsPage = lazy(() => import('@/pages/admin/AdminAdminsPage'));
 const AdminCertificatesPage = lazy(() => import('@/pages/admin/AdminCertificatesPage'));
+const AdminInternsPage = lazy(() => import('@/pages/admin/AdminInternsPage'));
 const AdminAuditPage = lazy(() => import('@/pages/admin/AdminAuditPage'));
 const AdminCoursesPage = lazy(() => import('@/pages/admin/AdminCoursesPage'));
 const AdminCourseEditorPage = lazy(() => import('@/pages/admin/AdminCourseEditorPage'));
@@ -170,6 +173,7 @@ export function App() {
             on every navigation between pages. */}
         <QuillProvider>
           <ScrollToTop />
+          <MetaPixel />
           <CookieConsent />
           <ChunkErrorBoundary>
             <Suspense fallback={<RouteFallback />}>
@@ -190,6 +194,8 @@ export function App() {
               <Route path="/newsletter/confirm" element={<NewsletterConfirmPage />} />
               <Route path="/newsletter/unsubscribe" element={<NewsletterUnsubscribePage />} />
               <Route path="/verify/:credentialId" element={<VerifyCertificatePage />} />
+              <Route path="/verify-internship" element={<VerifyInternshipPage />} />
+              <Route path="/verify-internship/:referenceNumber" element={<VerifyInternshipPage />} />
               <Route path="/shop" element={<ShopPage />} />
               {/* Legacy slug — the product's slug was corrected. */}
               <Route
@@ -390,6 +396,7 @@ export function App() {
                 <Route path="classes" element={<AdminClassesPage />} />
                 <Route path="complaints" element={<AdminComplaintsPage />} />
                 <Route path="affiliates" element={<AdminAffiliatesPage />} />
+                <Route path="interns" element={<AdminInternsPage />} />
                 <Route path="blog" element={<AdminBlogPage />} />
                 <Route path="blog/new" element={<AdminBlogEditorPage />} />
                 <Route path="blog/:id" element={<AdminBlogEditorPage />} />

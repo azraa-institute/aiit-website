@@ -74,9 +74,10 @@ export const PRIVACY_POLICY: LegalDoc = {
         'Essential cookies: required for core site functionality, always active',
         'Analytics cookies: to understand visitor behaviour and improve the platform',
         'Preference cookies: to remember your settings',
+        'Marketing cookies: from advertising partners such as Meta, to measure and improve our marketing campaigns — active for every visitor',
       ],
       paragraphs: [
-        'You choose which non-essential cookies to allow the first time you visit, and can change your choice at any time from the "Cookie Preferences" link in the site footer. You can also manage cookies through your browser settings.',
+        'You choose whether to allow Analytics and Preference cookies the first time you visit, and can change that choice at any time from the "Cookie Preferences" link in the site footer. Marketing cookies are active for every visitor and are not covered by that choice; you can still limit them through your own browser or device settings, or the opt-out tools the relevant advertising partner provides.',
         'We keep a record of each cookie choice you make (the choice itself, the date, and technical details such as your IP address) as evidence that consent was given, in line with our obligations under applicable data protection law.',
       ],
     },

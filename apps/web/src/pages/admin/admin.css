@@ -24,12 +24,6 @@
   position: relative;
   overflow: hidden;
   flex: 1 1 320px;
-  /* The outer content column (.shell__view) is deliberately full-bleed, no
-     cap of its own (see staff-shell.css) -- without one here too, this
-     card would stretch to fill that whole width on a wide viewport,
-     leaving a dead gap between the capped .adm-intro text and the seal
-     pinned at the card's actual right edge. */
-  max-width: 58rem;
   padding: var(--space-6);
   border-radius: 14px;
   background-image:
@@ -63,7 +57,10 @@
 }
 .adm-page__head > div:first-child .adm-intro {
   margin-top: var(--space-3);
-  max-width: 47rem;
+  /* The banner itself stays full-bleed (flex: 1 1 320px, no cap) -- the
+     text instead fills nearly all of it, stopping 4rem short of the
+     padded edge so it never runs under the seal pinned there. */
+  max-width: calc(100% - 4rem);
   font-family: var(--font-ui);
   font-size: 0.9375rem;
   line-height: 1.5;

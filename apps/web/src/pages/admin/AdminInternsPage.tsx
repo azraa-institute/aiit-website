@@ -321,7 +321,7 @@ export default function AdminInternsPage() {
                   {list.data.items.map((i) => (
                     <tr key={i.id}>
                       <td>
-                        {i.fullName}
+                        <strong>{i.fullName}</strong>
                         <br />
                         <span className="adm-muted">{i.email ?? '—'}</span>
                       </td>
@@ -340,7 +340,7 @@ export default function AdminInternsPage() {
                           </>
                         ) : null}
                       </td>
-                      <td>
+                      <td style={{ fontVariantNumeric: 'tabular-nums' }}>
                         {formatDisplayDate(i.startDate)} – {formatDisplayDate(i.endDate)}
                       </td>
                       <td>

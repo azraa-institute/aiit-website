@@ -332,12 +332,13 @@
 }
 .adm-status {
   margin-left: var(--space-2);
-  padding: 2px 8px;
+  padding: 3px 10px;
   border-radius: 999px;
   border: 1px solid var(--line-strong);
+  background: rgba(20, 17, 15, 0.03);
   font-size: 0.68rem;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   vertical-align: middle;
 }
@@ -521,38 +522,66 @@
 .adm-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.86rem;
-}
-.adm-table th,
-.adm-table td {
-  padding: 0.6rem var(--space-3);
-  text-align: left;
-  border-bottom: 1px solid var(--line);
-  vertical-align: middle;
+  font-size: 0.875rem;
+  color: var(--ink);
 }
 .adm-table th {
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
+  padding: 0.95rem var(--space-4);
+  text-align: left;
+  vertical-align: middle;
+  background: var(--ivory);
+  border-bottom: 1px solid var(--line);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ink-faint);
   white-space: nowrap;
+}
+.adm-table td {
+  padding: 1rem var(--space-4);
+  text-align: left;
+  vertical-align: middle;
+  /* Deliberately lighter than the tablewrap's own outer border (--line) --
+     a quiet row divider, not a structural edge. */
+  border-bottom: 1px solid rgba(20, 17, 15, 0.08);
+}
+.adm-table tbody tr:last-child td {
+  border-bottom: none;
+}
+.adm-table td .adm-muted {
+  font-size: var(--fs-xs);
+}
+.adm-table td strong {
+  font-weight: 600;
 }
 .adm-table .num {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
+.adm-table--rows tbody tr {
+  background: var(--surface);
+}
 .adm-table--rows tbody tr:hover,
 .adm-table--rows tbody tr.is-selected {
-  background: var(--accent-wash);
+  background: rgba(20, 17, 15, 0.035);
 }
 .adm-linkbtn {
   color: var(--brass-deep);
-  font-weight: 700;
+  font-weight: 600;
   text-align: left;
   cursor: pointer;
-  text-decoration: underline;
+  text-decoration: none;
   text-underline-offset: 2px;
+}
+.adm-linkbtn:hover {
+  color: color-mix(in srgb, var(--brass-deep) 75%, black);
+  text-decoration: underline;
+}
+.adm-linkbtn:focus-visible {
+  outline: 2px solid var(--brass-deep);
+  outline-offset: 2px;
+  text-decoration: underline;
 }
 
 /* The shared Button primitive/.btn defaults to uppercase -- every other
@@ -757,7 +786,8 @@
   flex: 1 1 auto;
   min-width: 0;
   overflow-wrap: anywhere;
-  font-size: 0.85rem;
+  font-size: var(--fs-xs);
+  background: var(--ivory);
 }
 .adm-copyrow .copy-btn {
   flex-shrink: 0;

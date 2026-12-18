@@ -16,21 +16,21 @@ export interface AssignmentSeed {
 
 export const ASSIGNMENTS: AssignmentSeed[] = [
   {
-    courseSlug: 'digital-and-tech-literacy-absolute-beginner',
+    courseSlug: 'digital-and-tech-literacy',
     title: 'Set up your first cloud account',
     description:
       'Create a free-tier account with a major cloud provider (Google, Microsoft, or AWS) and take a screenshot of your dashboard once signed in.',
     dueInDays: 14,
   },
   {
-    courseSlug: 'digital-and-tech-literacy-absolute-beginner',
+    courseSlug: 'digital-and-tech-literacy',
     title: 'Write a short reflection on AI in daily life',
     description:
       'In 150-250 words, describe one tool or app you use that relies on artificial intelligence, and explain in plain language what you think it is doing.',
     dueInDays: 21,
   },
   {
-    courseSlug: 'digital-and-tech-literacy-absolute-beginner',
+    courseSlug: 'digital-and-tech-literacy',
     title: 'Organise your files in the cloud',
     description:
       'Create a simple folder structure in a cloud storage service (Google Drive, OneDrive, or Dropbox) and upload at least three files into it.',

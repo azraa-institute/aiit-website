@@ -256,7 +256,7 @@ export default function AdminInternsPage() {
           <p className="adm-eyebrow">People</p>
           <h1 className="adm-title">Interns</h1>
           <p className="adm-intro">
-            Every internship offered, across every university, with its HR reference number -- the same reference
+            Every internship offered, across every university, with its HR reference number — the same reference
             number that appears on the offer letter and can be typed into the public{' '}
             <code>/verify-internship</code> page to confirm it&apos;s genuine. Each record is
             cryptographically signed; editing it here keeps that signature valid, editing the database directly

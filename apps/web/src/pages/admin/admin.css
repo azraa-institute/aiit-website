@@ -24,14 +24,14 @@
   position: relative;
   overflow: hidden;
   flex: 1 1 320px;
-  padding: var(--space-5) var(--space-6);
-  border-radius: var(--radius-sm);
+  padding: var(--space-6);
+  border-radius: 14px;
   background-image:
     url('/assets/legal/az-seal-brass.webp'),
     repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.045) 0px, rgba(255, 255, 255, 0.045) 1px, transparent 1px, transparent 14px),
     linear-gradient(135deg, var(--shell-bg) 0%, color-mix(in srgb, var(--shell-bg) 78%, black) 100%);
   background-repeat: no-repeat, repeat, no-repeat;
-  background-position: calc(100% - 1.25rem) 50%, 0 0, 0 0;
+  background-position: calc(100% - 1.5rem) 50%, 0 0, 0 0;
   background-size: 72px 72px, auto, cover;
 }
 .adm-page__head > div:first-child .adm-eyebrow,
@@ -44,14 +44,34 @@
   color: var(--shell-accent);
 }
 .adm-page__head > div:first-child .adm-title {
+  margin-top: var(--space-3);
   color: var(--ivory);
+  /* A notch above --fs-heading's own clamp -- this banner's one deliberately
+     larger display moment, not a change to the shared admin heading scale. */
+  font-size: clamp(2.1rem, 1.7rem + 1.4vw, 2.625rem);
+  text-wrap: balance;
 }
 .adm-page__head > div:first-child .adm-intro,
 .adm-page__head > div:first-child .adm-muted {
   color: rgba(244, 239, 231, 0.78);
 }
+.adm-page__head > div:first-child .adm-intro {
+  margin-top: var(--space-3);
+  max-width: 47rem;
+  font-family: var(--font-ui);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
 .adm-page__head > div:first-child a {
   color: inherit;
+}
+@media (max-width: 900px) {
+  .adm-page__head > div:first-child {
+    padding: var(--space-5);
+    background-size: 60px 60px, auto, cover;
+    background-position: calc(100% - 1.25rem) 50%, 0 0, 0 0;
+  }
 }
 @media (max-width: 640px) {
   .adm-page__head > div:first-child {

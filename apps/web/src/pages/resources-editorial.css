@@ -1,14 +1,16 @@
 /* ============================================================
    AIIT RESOURCES — shared editorial atoms
    Loaded by both the Resources index and the article page.
-   Source Serif 4 is scoped to these roots only (500/600/700,
-   never thin) so the all-Georgia rest of the site is untouched.
+   Bree Serif is scoped to these roots only. Any 500/600/700 weight set
+   below renders as browser-synthesized faux bold -- Bree Serif ships one
+   static weight (400) -- so the all-Georgia rest of the site is untouched
+   either way.
    ============================================================ */
 .res-masthead,
 .res-index,
 .res-body,
 .article-shell {
-  --res-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --res-serif: 'Bree Serif', Georgia, 'Times New Roman', serif;
 }
 
 .res-tag {

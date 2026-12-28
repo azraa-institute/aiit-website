@@ -3,7 +3,7 @@
    and /privacy-policy (see LegalPage.tsx, termsBookPages.ts and
    privacyBookPages.ts): an editorial "institutional publication" read
    one page at a time, styled entirely from the site's own tokens
-   (paper/ivory/ink/brass, Source Serif 4 for headings, Google Sans for
+   (paper/ivory/ink/brass, Bree Serif for headings, Slabo 13px for
    UI) rather than any new palette.
 
    Architecture note (read before touching layout): the paper visuals
@@ -87,16 +87,20 @@
    for it.
 
    Font-family/style is the site's one existing "handwritten" treatment
-   (see student-stories.css's .stories-script -- the same Source Serif 4
-   italic 500 combination, not a separate script typeface), reused here
+   (see student-stories.css's .stories-script -- the same Bree Serif
+   italic 500 styling, not a separate script typeface), reused here
    rather than loading a whole new cursive font family for one line: it
    keeps this in the site's one deliberate accent-serif identity instead
    of adding a second, unrelated decorative face. Sized up slightly from
    --fs-body since an italic script reads smaller/lighter at the same
-   nominal size than the upright sans it replaced. */
+   nominal size than the upright sans it replaced.
+   Bree Serif ships one static weight with no italic, so the italic/500
+   here is browser-synthesized (faux italic + faux medium) rather than a
+   true cut -- worth a visual check that the "handwritten" effect still
+   holds up. */
 .legalbook__intro .legalbook__intro-text {
   margin-top: var(--space-4);
-  font-family: 'Source Serif 4', var(--font-display);
+  font-family: 'Bree Serif', var(--font-display);
   font-style: italic;
   font-weight: 500;
   font-size: clamp(1.15rem, 1.05rem + 0.4vw, 1.3rem);
@@ -421,7 +425,7 @@
   flex-shrink: 0;
 }
 .legalbook__cover-title {
-  font-family: 'Source Serif 4', var(--font-display);
+  font-family: 'Bree Serif', var(--font-display);
   font-weight: 600;
   font-size: clamp(1.9rem, 1.5rem + 2.2vw, 3.4rem);
   line-height: 1.14;
@@ -445,7 +449,7 @@
 .legalbook__cover .legalbook__cover-hint {
   margin: var(--space-6) auto 0;
   max-width: 46ch;
-  font-family: 'Source Serif 4', var(--font-display);
+  font-family: 'Bree Serif', var(--font-display);
   font-size: var(--fs-sm);
   line-height: 1.65;
   color: var(--fg-soft);
@@ -459,7 +463,7 @@
    not repeat on every page. A plain icon + line of script now, not a
    bordered pill -- a badge's uppercase/letter-spaced label style doesn't
    suit cursive text, so this dropped that treatment rather than force
-   the two together. Same italic Source Serif 4 "handwritten" treatment
+   the two together. Same italic Bree Serif "handwritten" treatment
    as .legalbook__intro-text (see that rule's own comment) -- reused, not
    a second cursive face. Hidden entirely above 560px, where the arrow
    buttons already make page-turning obvious. */
@@ -477,7 +481,7 @@
     align-self: center;
     gap: var(--space-2);
     margin: var(--space-5) auto 0;
-    font-family: 'Source Serif 4', var(--font-display);
+    font-family: 'Bree Serif', var(--font-display);
     font-style: italic;
     font-weight: 500;
     font-size: var(--fs-sm);
@@ -535,7 +539,7 @@
   font-variant-numeric: tabular-nums;
 }
 .legalbook__page-title {
-  font-family: 'Source Serif 4', var(--font-display);
+  font-family: 'Bree Serif', var(--font-display);
   font-weight: 600;
   font-size: clamp(1.35rem, 1.15rem + 0.85vw, 1.75rem);
   letter-spacing: -0.005em;
@@ -615,16 +619,16 @@
   -webkit-hyphens: auto;
   hyphens: auto;
 }
-/* Source Serif 4 (already this document's heading face -- see
+/* Bree Serif (already this document's heading face -- see
    .legalbook__page-title/.legalbook__cover-title) for the reading body
    text too, not just headings -- a legal document read entirely in one
    deliberate serif, the way a printed contract would be, rather than the
-   site's general-purpose Google Sans that's tuned for UI chrome (buttons,
+   site's general-purpose Slabo 13px that's tuned for UI chrome (buttons,
    forms, small labels) elsewhere. Covers every plain <p> here: leads,
    clauses and closing lines included, since none of them set their own
    font-family and so inherit this by not being overridden below. */
 .legalbook__page-body p {
-  font-family: 'Source Serif 4', var(--font-display);
+  font-family: 'Bree Serif', var(--font-display);
   font-size: 1.0625rem;
   line-height: 1.7;
   color: var(--ink-soft);
@@ -726,7 +730,7 @@
   padding-left: 1.2em;
 }
 .legalbook__list li {
-  font-family: 'Source Serif 4', var(--font-display);
+  font-family: 'Bree Serif', var(--font-display);
   font-size: 1.0625rem;
   line-height: 1.6;
   color: var(--ink-soft);

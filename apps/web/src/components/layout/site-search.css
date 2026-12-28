@@ -16,7 +16,7 @@
    the site's --font-ui, --surface-raised/--ink palette. The "Search
    AIIT" label, the "Try"
    eyebrow + result-group labels, and the pre-type suggestion rows
-   all use Source Serif 4 -- the same header-nav identity font --
+   all use Bree Serif -- the same header-nav identity font --
    instead of the old Cormorant Garamond (too delicate at this size)
    and Georgia.
    ============================================================ */
@@ -175,10 +175,10 @@
 }
 .site-search__label {
   /* Was Cormorant Garamond -- a delicate display italic never meant to run
-     this small (0.9rem), so it read thin/hard to see. Source Serif 4 has
-     a text-weight optical size built in, plus it matches the header's own
-     nav typeface now. */
-  font-family: 'Source Serif 4', var(--font-display);
+     this small (0.9rem), so it read thin/hard to see. The font-weight:600
+     below renders as browser-synthesized faux bold (Bree Serif ships one
+     static weight) -- re-check this still reads well at 0.9rem. */
+  font-family: 'Bree Serif', var(--font-display);
   font-weight: 600;
   font-size: 0.9rem;
   letter-spacing: 0.08em;
@@ -340,7 +340,7 @@
 /* ---- "Try" shortcuts — editorial rows, not chips ---- */
 .site-search__try-label,
 .site-search__group-label {
-  font-family: 'Source Serif 4', var(--font-ui);
+  font-family: 'Bree Serif', var(--font-ui);
   font-size: var(--fs-eyebrow);
   font-weight: var(--fw-strong);
   letter-spacing: var(--tracking-eyebrow);
@@ -363,7 +363,7 @@
   gap: var(--space-4);
   padding: 0.62rem 0.85rem;
   text-align: left;
-  font-family: 'Source Serif 4', var(--font-display);
+  font-family: 'Bree Serif', var(--font-display);
   font-size: var(--fs-body);
   color: var(--fg-soft);
   border: 1px solid var(--line);

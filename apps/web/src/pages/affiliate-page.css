@@ -1,7 +1,8 @@
 /* ============================================================
    AFFILIATE PROGRAM — an original AIIT signature section.
-   Two typefaces scoped to this page only: Source Serif 4 (upright,
-   600/700) for editorial headings, Inter for interface text and the
+   Two typefaces scoped to this page only: Bree Serif for editorial
+   headings (any 600/700 weight on it renders as browser-synthesized faux
+   bold -- it ships one static weight), Inter for interface text and the
    numeral-heavy calculator (see index.html for the font loads; every
    other page stays on native Georgia).
    ============================================================ */
@@ -11,7 +12,7 @@
 .affiliate-section-title,
 .affiliate-close-statement,
 .pathway__title {
-  font-family: 'Source Serif 4', var(--font-display);
+  font-family: 'Bree Serif', var(--font-display);
 }
 /* Big numerals stay on Inter, not the serif accent — these are financial/
    interface data (calculator payout, rate figures), and Cormorant
@@ -581,7 +582,7 @@
   width: clamp(2.5rem, 4vw, 3.5rem);
   display: grid;
   place-items: center;
-  font-family: 'Source Serif 4', var(--font-display);
+  font-family: 'Bree Serif', var(--font-display);
   font-weight: 700;
   font-size: var(--fs-subhead);
   color: var(--fg-faint);
@@ -1041,7 +1042,7 @@
 }
 .affiliate__apply > div > p {
   margin-top: var(--space-4);
-  font-family: 'Source Serif 4', var(--font-display);
+  font-family: 'Bree Serif', var(--font-display);
   color: var(--fg-soft);
 }
 .affiliate__code strong {
@@ -1110,7 +1111,7 @@
    form. */
 .affiliate__form .field .field__control {
   padding: 0.6rem 0.85rem;
-  font-family: 'Source Serif 4', var(--font-display);
+  font-family: 'Bree Serif', var(--font-display);
   font-size: var(--fs-sm);
   border-radius: var(--radius-md);
 }
@@ -1135,7 +1136,7 @@
    on the submit button. The submit button's actual color is left to button.css's
    `.on-ink .btn--primary` default, same reasoning as the fields above. */
 .affiliate__form .btn {
-  font-family: 'Source Serif 4', var(--font-display);
+  font-family: 'Bree Serif', var(--font-display);
   text-transform: none;
   letter-spacing: 0;
 }
@@ -1145,7 +1146,7 @@
    prose, not interface labels, so they're scoped back to normal case here
    rather than changing the shared component for every other form. */
 .affiliate__form .field__label {
-  font-family: 'Source Serif 4', var(--font-display);
+  font-family: 'Bree Serif', var(--font-display);
   text-transform: none;
   letter-spacing: normal;
   font-size: 0.75rem;
@@ -1153,7 +1154,7 @@
   color: var(--fg-muted);
 }
 .affiliate__form .field__hint {
-  font-family: 'Source Serif 4', var(--font-display);
+  font-family: 'Bree Serif', var(--font-display);
   font-size: 0.82rem;
 }
 .affiliate__form-section {
@@ -1170,7 +1171,7 @@
 .affiliate__form-section > legend {
   grid-column: 1 / -1;
   padding: 0 0 var(--space-1);
-  font-family: 'Source Serif 4', var(--font-display);
+  font-family: 'Bree Serif', var(--font-display);
   font-size: 0.95rem;
   font-weight: 700;
   letter-spacing: 0.01em;
@@ -1279,7 +1280,7 @@
 }
 /* The typed name here IS the signature, not just another text answer --
    rendered in the site's one existing "handwritten" treatment (italic
-   Source Serif 4 500, see student-stories.css's .stories-script and
+   Bree Serif 500, see student-stories.css's .stories-script and
    legal-book.css's .legalbook__intro-text, both with the same comment)
    rather than loading Dancing Script a third time: that face is already a
    deliberate one-off reserved for the course card's "Enroll now" CTA (see
@@ -1289,13 +1290,13 @@
    italic script reads smaller/lighter than upright text at the same
    nominal size. */
 .affiliate__signature-field .field__control {
-  font-family: 'Source Serif 4', var(--font-display);
+  font-family: 'Bree Serif', var(--font-display);
   font-style: italic;
   font-weight: 500;
   font-size: 1.05rem;
   letter-spacing: 0.01em;
 }
-/* Same handwritten italic Source Serif 4 treatment as .affiliate__signature-field
+/* Same handwritten italic Bree Serif treatment as .affiliate__signature-field
    above, extended to the two notices that frame it (the "read this before you
    sign" notice and the consent checkbox copy) -- these three pieces of text
    read as one signing ritual, not a form notice plus an unrelated input, so
@@ -1311,7 +1312,7 @@
   border-left: 3px solid var(--brass-tint);
   border-radius: var(--radius-sm);
   background: color-mix(in srgb, var(--brass-tint) 7%, transparent);
-  font-family: 'Source Serif 4', var(--font-display);
+  font-family: 'Bree Serif', var(--font-display);
   font-style: italic;
   font-weight: 500;
   font-size: 0.92rem;
@@ -1323,7 +1324,7 @@
   display: flex;
   align-items: flex-start;
   gap: var(--space-3);
-  font-family: 'Source Serif 4', var(--font-display);
+  font-family: 'Bree Serif', var(--font-display);
   font-style: italic;
   font-weight: 500;
   font-size: 0.92rem;
@@ -1393,20 +1394,20 @@
 /* field.css's .field__checkbox-option never set a font-family of its own
    (it just inherited the sitewide sans), so the "what kind of affiliate are
    you" option text was the one spot that slipped through the earlier
-   Source Serif 4 pass. Its font-size (var(--fs-sm), 15px) was sitewide-
+   Bree Serif pass. Its font-size (var(--fs-sm), 15px) was sitewide-
    default too, and read larger than this form's own question label (0.75rem)
    and hint text (0.78rem) above it -- sized down to sit under both. */
 .affiliate__form .field__checkbox-option {
-  font-family: 'Source Serif 4', var(--font-display);
+  font-family: 'Bree Serif', var(--font-display);
   font-size: 0.75rem;
 }
 .affiliate__disclaimer {
-  font-family: 'Source Serif 4', var(--font-display);
+  font-family: 'Bree Serif', var(--font-display);
   font-size: var(--fs-xs);
   color: var(--fg-faint);
 }
 .affiliate__thanks {
-  font-family: 'Source Serif 4', var(--font-display);
+  font-family: 'Bree Serif', var(--font-display);
   color: var(--fg-soft);
   font-size: var(--fs-lead);
   line-height: 1.6;
@@ -1460,13 +1461,13 @@
   margin-bottom: var(--space-2);
 }
 .affiliate__status-card p {
-  font-family: 'Source Serif 4', var(--font-display);
+  font-family: 'Bree Serif', var(--font-display);
   color: var(--fg-soft);
   line-height: 1.6;
 }
 .affiliate__status-meta {
   margin-top: var(--space-3);
-  font-family: 'Source Serif 4', var(--font-display);
+  font-family: 'Bree Serif', var(--font-display);
   font-size: var(--fs-xs);
   color: var(--fg-faint);
 }
@@ -1475,7 +1476,7 @@
   align-items: center;
   gap: var(--space-2);
   margin-top: var(--space-4);
-  font-family: 'Source Serif 4', var(--font-display);
+  font-family: 'Bree Serif', var(--font-display);
   font-weight: 600;
   color: var(--brass-deep);
   text-decoration: underline;
@@ -1569,7 +1570,7 @@
 }
 .affiliate-success__title {
   margin: 0 0 var(--space-3);
-  font-family: 'Source Serif 4', var(--font-display);
+  font-family: 'Bree Serif', var(--font-display);
   font-size: var(--fs-subhead);
   color: var(--ink);
 }

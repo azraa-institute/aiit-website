@@ -10,7 +10,7 @@ body {
   line-height: var(--lh-body);
   text-rendering: optimizeLegibility;
   font-kerning: normal;
-  /* Georgia and Source Serif 4 (the site's display faces, past and
+  /* Georgia and Bree Serif (the site's display faces, past and
      present) both ship old-style (text) figures by default; use lining
      figures site-wide for consistent, modern number rendering in prices,
      data, dates and running copy alike. */
@@ -91,12 +91,12 @@ body {
   max-width: 52ch;
 }
 
-/* Source Serif 4, not --font-ui -- every eyebrow kicker sits right above
+/* Bree Serif, not --font-ui -- every eyebrow kicker sits right above
    a heading, the exact accent role the rest of the site already gives that
    typeface (nav, search, AIIT Advantage). Portal keeps its own plain
    --font-ui eyebrows -- see the ".portal .eyebrow" override in portal.css. */
 .eyebrow {
-  font-family: 'Source Serif 4', var(--font-display);
+  font-family: 'Bree Serif', var(--font-display);
   font-size: var(--fs-eyebrow);
   font-weight: 700;
   letter-spacing: var(--tracking-eyebrow);

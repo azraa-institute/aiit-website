@@ -1,11 +1,3 @@
-/* Title only, scoped to this page -- matched to azraa.org's navbar font
-   per the owner's request, same as .site-header__nav (header.css). Not a
-   change to PageBanner's default, which every other interior page still
-   uses as-is. */
-.webinar-page__banner .page-banner__title {
-  font-family: 'Slabo 13px', var(--font-display);
-}
-
 .webinar-page__loading {
   padding: clamp(4rem, 3rem + 5vw, 7rem) var(--gutter);
   text-align: center;

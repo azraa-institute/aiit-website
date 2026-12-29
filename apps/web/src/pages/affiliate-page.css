@@ -745,7 +745,8 @@
 }
 .affiliate-agreement__toolbar-title {
   font-family: var(--font-accent);
-  font-weight: 700;
+  /* Below Bree Serif's faux-bold synthesis threshold (600+). */
+  font-weight: 500;
   color: var(--fg);
 }
 .affiliate-agreement__toolbar-hint {
@@ -828,7 +829,8 @@
   flex: none;
   margin: 0;
   font-family: var(--font-accent);
-  font-weight: 700;
+  /* Below Bree Serif's faux-bold synthesis threshold (600+). */
+  font-weight: 500;
   font-size: 1.05rem;
   color: var(--fg);
 }
@@ -893,7 +895,8 @@
 }
 .affiliate-agreement__notice-title {
   font-family: var(--font-accent);
-  font-weight: 700;
+  /* Below Bree Serif's faux-bold synthesis threshold (600+). */
+  font-weight: 500;
   color: var(--brass-deep);
   margin-bottom: var(--space-1);
 }

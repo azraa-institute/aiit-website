@@ -91,7 +91,9 @@
    a touch larger to sit at equal visual weight against the bold serif. */
 .vision-journey__word.is-accent {
   font-family: var(--font-accent);
-  font-weight: 600;
+  /* Below Bree Serif's faux-bold synthesis threshold (600+) -- stacked on
+     top of the already-synthesized italic, 600 read too heavy. */
+  font-weight: 500;
   font-style: italic;
   letter-spacing: -0.008em;
   color: var(--red-deep);
@@ -295,7 +297,9 @@
 }
 .vision-journey .vision-journey__statement span:nth-child(2) {
   margin-left: 0.55em;
-  font-weight: var(--fw-strong);
+  /* Literal, not --fw-strong -- Bree Serif's faux-bold synthesis at 600+
+     reads too heavy for this emphasis; 500 stays below that threshold. */
+  font-weight: 500;
 }
 .vision-journey .vision-journey__statement span:nth-child(3) {
   margin-left: 1.3em;
@@ -303,7 +307,9 @@
 .vision-journey__support {
   font-family: var(--font-accent);
   font-style: italic;
-  font-weight: 600;
+  /* Below Bree Serif's faux-bold synthesis threshold (600+) -- stacked on
+     top of the already-synthesized italic, 600 read too heavy. */
+  font-weight: 500;
   font-size: 1.08em;
   color: var(--red-deep);
 }

@@ -105,7 +105,9 @@
 .cookie-panel__heading {
   margin: 10px 22px 0 0;
   font-family: var(--font-accent);
-  font-weight: 600;
+  /* Below the browser's faux-bold synthesis threshold -- Bree Serif has
+     no real bold cut, and 600+ reads as noticeably heavier, not just emphasized. */
+  font-weight: 500;
   font-size: 1.3rem;
   line-height: 1.22;
   color: var(--ink);

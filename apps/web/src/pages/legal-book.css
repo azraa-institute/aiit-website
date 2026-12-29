@@ -426,7 +426,8 @@
 }
 .legalbook__cover-title {
   font-family: 'Bree Serif', var(--font-display);
-  font-weight: 600;
+  /* Below Bree Serif's faux-bold synthesis threshold (600+) -- that read too heavy. */
+  font-weight: 500;
   font-size: clamp(1.9rem, 1.5rem + 2.2vw, 3.4rem);
   line-height: 1.14;
   letter-spacing: -0.005em;
@@ -540,7 +541,8 @@
 }
 .legalbook__page-title {
   font-family: 'Bree Serif', var(--font-display);
-  font-weight: 600;
+  /* Below Bree Serif's faux-bold synthesis threshold (600+). */
+  font-weight: 500;
   font-size: clamp(1.35rem, 1.15rem + 0.85vw, 1.75rem);
   letter-spacing: -0.005em;
   color: var(--ink);

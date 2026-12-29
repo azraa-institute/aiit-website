@@ -102,7 +102,8 @@
 .site-footer__col h3 {
   font-family: 'Bree Serif', var(--font-display);
   font-size: var(--fs-body);
-  font-weight: 700;
+  /* Below Bree Serif's faux-bold synthesis threshold (600+) -- that read too heavy. */
+  font-weight: 500;
   color: var(--fg-muted);
   margin-bottom: var(--space-4);
 }

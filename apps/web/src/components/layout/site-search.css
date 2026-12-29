@@ -175,11 +175,11 @@
 }
 .site-search__label {
   /* Was Cormorant Garamond -- a delicate display italic never meant to run
-     this small (0.9rem), so it read thin/hard to see. The font-weight:600
-     below renders as browser-synthesized faux bold (Bree Serif ships one
-     static weight) -- re-check this still reads well at 0.9rem. */
+     this small (0.9rem), so it read thin/hard to see. Dropped from 600 to
+     500: Bree Serif ships one static weight and synthesizes a faux bold at
+     600+ that read too heavy here; 500 stays below that threshold. */
   font-family: 'Bree Serif', var(--font-display);
-  font-weight: 600;
+  font-weight: 500;
   font-size: 0.9rem;
   letter-spacing: 0.08em;
   color: var(--fg-muted);
@@ -404,7 +404,8 @@
 }
 .site-search__empty-title {
   font-family: var(--font-accent);
-  font-weight: 600;
+  /* Below Bree Serif's faux-bold synthesis threshold (600+). */
+  font-weight: 500;
   font-size: var(--fs-subhead);
   color: var(--fg);
 }

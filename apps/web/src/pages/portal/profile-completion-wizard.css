@@ -171,7 +171,8 @@
 .pcw-visual__title {
   margin: 0;
   font-family: var(--font-display);
-  font-weight: 700;
+  /* Below Bree Serif's faux-bold synthesis threshold (600+). */
+  font-weight: 500;
   /* Fixed, not --fs-subhead -- that token is a clamp() tuned against
      viewport width for full-width page headings; in this ~32%-wide
      column the same viewport-relative scaling read far too large on

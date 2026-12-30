@@ -47,7 +47,7 @@ tags: ["AI", "AI Careers", "AI Engineering", "AI for Beginners"]
 
 <p>Some AI systems can follow predefined rules, while others learn patterns from data.</p>
 
-<p>For a broader introduction, see our guide to <a href="/what-is-artificial-intelligence-a-complete-beginners-guide/"><strong>what artificial intelligence is and how it works</strong></a>.</p>
+<p>For a broader introduction, see our guide to <a href="/resources/what-is-artificial-intelligence-a-beginners-guide-for-africans-entering-tech"><strong>what artificial intelligence is and how it works</strong></a>.</p>
 
 <h2>What Is Machine Learning?</h2>
 

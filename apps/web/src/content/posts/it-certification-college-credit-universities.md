@@ -65,7 +65,7 @@ tags: ["College Credit", "IT Certification", "IT Certification College Credit"]
 
 <ul>
 <li>
-<strong>Helpful Link:</strong> <a href="https://www.google.com/search?q=https://www.athabascau.ca/admissions/transfer-credit/prior-learning.html">Athabasca University PLAR</a>
+<strong>Helpful Link:</strong> <a href="https://www.athabascau.ca/prior-learning/">Athabasca University PLAR</a>
 </li>
 </ul>
 
@@ -85,7 +85,7 @@ tags: ["College Credit", "IT Certification", "IT Certification College Credit"]
 
 <ul>
 <li>
-<strong>Helpful Link:</strong> <a href="https://www.google.com/search?q=https://study.csu.edu.au/apply/credit-prior-learning">CSU Credit for Prior Learning</a>
+<strong>Helpful Link:</strong> <a href="https://www.csu.edu.au/current-students/studying/plan-your-study/credit-for-prior-learning">CSU Credit for Prior Learning</a>
 </li>
 </ul>
 
@@ -105,7 +105,7 @@ tags: ["College Credit", "IT Certification", "IT Certification College Credit"]
 
 <ul>
 <li>
-<strong>Helpful Link:</strong> <a href="https://www.google.com/search?q=https://www.excelsior.edu/admissions/transfer-more-credits/">Excelsior Transfer Credit</a>
+<strong>Helpful Link:</strong> <a href="https://www.excelsior.edu/transfer-more-credits">Excelsior Transfer Credit</a>
 </li>
 </ul>
 
@@ -115,7 +115,7 @@ tags: ["College Credit", "IT Certification", "IT Certification College Credit"]
 
 <ul>
 <li>
-<strong>Helpful Link:</strong> <a href="https://www.google.com/search?q=https://www.tesu.edu/degree-completion/pla">TESU Prior Learning Assessment</a>
+<strong>Helpful Link:</strong> <a href="https://www.tesu.edu/degree-completion/pla">TESU Prior Learning Assessment</a>
 </li>
 </ul>
 

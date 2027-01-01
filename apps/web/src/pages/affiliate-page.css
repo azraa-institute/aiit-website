@@ -1310,10 +1310,12 @@
    rendered in the site's one existing "handwritten" treatment (italic
    Bree Serif 500, see student-stories.css's .stories-script and
    legal-book.css's .legalbook__intro-text, both with the same comment)
-   rather than loading Dancing Script a third time: that face is already a
-   deliberate one-off reserved for the course card's "Enroll now" CTA (see
-   index.html's font-load comment), so a second genuine script face here
-   would be one more decorative face than the site's type system wants.
+   rather than loading a second genuine script face: Dancing Script is
+   already loaded (see index.html's font-load comment) for Quill's own CTA
+   in course-detail.css (`.course-detail__ask-btn .btn__label`) -- the course
+   card's "Enroll now" CTA used to share that treatment too but was changed
+   to a plain, professional label after feedback that it read as
+   unprofessional (see course-card.css's `.course-card__enroll`, 2027-01-01).
    Sized up and spaced out a touch, same reasoning as those two rules --
    italic script reads smaller/lighter than upright text at the same
    nominal size. */

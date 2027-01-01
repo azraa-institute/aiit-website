@@ -26,3 +26,7 @@ design-sources/
 
 # Marketing flyer/catalog deliverables, not app code
 /marketing-materials/
+
+# Claude Code session deliverables (flyers, reference photos) -- local
+# working copies only, not app code
+/Design_Deliverables/

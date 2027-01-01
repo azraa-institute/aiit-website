@@ -6,6 +6,7 @@ import { useApiFetch } from '@/lib/useApiFetch';
 import { Section } from '@/components/primitives/Section';
 import { Countdown } from '@/components/common/Countdown';
 import { WebinarRegisterForm } from '@/components/common/WebinarRegisterForm';
+import { Button } from '@/components/primitives/Button';
 import './webinar-register-page.css';
 
 /**
@@ -26,7 +27,24 @@ export default function WebinarRegisterPage() {
       </Layout>
     );
   }
-  if (state.status === 'error' || state.data.length === 0) {
+  if (state.status === 'error') {
+    return (
+      <Layout>
+        <Seo title="Register — Live at AIIT" path="/webinar/register" noindex />
+        <PageBanner
+          eyebrow="Live at AIIT"
+          title="Couldn't load this page"
+          intro="Something went wrong reaching our servers. Please try again in a moment."
+        />
+        <div className="container container--wide webinar-register-page__error-actions">
+          <Button as="button" variant="secondary" onClick={() => state.reload()}>
+            Try again
+          </Button>
+        </div>
+      </Layout>
+    );
+  }
+  if (state.data.length === 0) {
     return (
       <Layout>
         <Seo title="Register — Live at AIIT" path="/webinar/register" noindex />

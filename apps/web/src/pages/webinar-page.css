@@ -3,6 +3,10 @@
   text-align: center;
   color: var(--fg-muted);
 }
+.webinar-page__error-actions {
+  padding-bottom: clamp(3rem, 2rem + 5vw, 6rem);
+  text-align: center;
+}
 
 /* Section B — compact meta row under the hero intro */
 /* This is a thin one-line info strip, not a full section boundary -- the

@@ -68,7 +68,24 @@ export default function WebinarPage() {
       </Layout>
     );
   }
-  if (state.status === 'error' || state.data.length === 0) {
+  if (state.status === 'error') {
+    return (
+      <Layout>
+        <Seo title="Live at AIIT" path="/webinar" />
+        <PageBanner
+          eyebrow="Live at AIIT"
+          title="Couldn't load this page"
+          intro="Something went wrong reaching our servers. Please try again in a moment."
+        />
+        <div className="container container--wide webinar-page__error-actions">
+          <Button as="button" variant="secondary" onClick={() => state.reload()}>
+            Try again
+          </Button>
+        </div>
+      </Layout>
+    );
+  }
+  if (state.data.length === 0) {
     return (
       <Layout>
         <Seo title="Live at AIIT" path="/webinar" />

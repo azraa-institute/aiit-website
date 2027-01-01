@@ -3,6 +3,10 @@
   text-align: center;
   color: var(--fg-muted);
 }
+.webinar-register-page__error-actions {
+  padding-bottom: clamp(3rem, 2rem + 5vw, 6rem);
+  text-align: center;
+}
 
 .webinar-register-page__grid {
   display: grid;

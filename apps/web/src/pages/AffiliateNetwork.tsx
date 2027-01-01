@@ -1,15 +1,35 @@
 /**
- * The hero "referral ecosystem" visual — a central AIIT node with four
- * satellites (Student, Creator, Enrolment, Reward). Same restrained
- * line-art language as the homepage's FocusVisuals: thin strokes, small
- * accent dots, nothing neon. Lines draw themselves in and nodes appear
- * with a stagger once `active` (driven by the hero scrolling into view).
+ * The hero "referral ecosystem" visual — a central AIIT hub with four
+ * satellites (Student, Creator, Enrolment, Reward), each carrying a small
+ * line-icon in the site's established glyph style (24x24, 1.5 stroke,
+ * currentColor — see RoadmapIcons.tsx) rather than a plain dot, so the
+ * diagram reads as a labelled value-loop instead of four anonymous nodes.
+ * Lines draw themselves in and nodes appear with a stagger once `active`
+ * (driven by the hero scrolling into view).
  *
  * Two geometries are rendered — a radial "X" for desktop/tablet and a
  * genuine top-to-bottom flow for mobile (not a shrunk copy of the same
  * diagram) — and CSS swaps which is visible at the 640px breakpoint, so
  * there's no layout-detection JS and both share the same `active` state.
  */
+
+/** 24x24-viewBox glyphs, matching RoadmapIcons.tsx's stroke language exactly. */
+const NODE_ICON_PATHS: Record<string, string> = {
+  student: 'M12 4 2 9l10 5 10-5z#M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5',
+  creator: 'M3 10v4h3l6 4V6l-6 4z#M16 9a4 4 0 0 1 0 6M19.2 7.2a7.2 7.2 0 0 1 0 9.6',
+  enrolment: 'M6 3h8l4 4v14H6z#M14 3v4h4M9 12h6M9 16h6',
+  reward: 'M12 3 4 6v5c0 5 3.4 8 8 10 4.6-2 8-5 8-10V6z#m9 11 2 2 4-4',
+};
+
+function NodeIcon({ name }: { name: string }) {
+  return (
+    <>
+      {NODE_ICON_PATHS[name].split('#').map((d, i) => (
+        <path key={i} d={d} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+      ))}
+    </>
+  );
+}
 
 const RADIAL_NODES = [
   { key: 'student', label: 'Student', x: 120, y: 90 },
@@ -71,8 +91,9 @@ export function AffiliateNetwork({ active }: { active: boolean }) {
         ))}
 
         <g className="affiliate-network__center">
-          <circle cx={RADIAL_CENTER.x} cy={RADIAL_CENTER.y} r="34" />
-          <text x={RADIAL_CENTER.x} y={RADIAL_CENTER.y + 5} textAnchor="middle">
+          <circle cx={RADIAL_CENTER.x} cy={RADIAL_CENTER.y} r="48" className="affiliate-network__center-pulse" />
+          <circle cx={RADIAL_CENTER.x} cy={RADIAL_CENTER.y} r="40" />
+          <text x={RADIAL_CENTER.x} y={RADIAL_CENTER.y + 6} textAnchor="middle">
             AIIT
           </text>
         </g>
@@ -83,8 +104,11 @@ export function AffiliateNetwork({ active }: { active: boolean }) {
             className="affiliate-network__node"
             style={{ transitionDelay: `${180 + i * 130}ms` }}
           >
-            <circle cx={n.x} cy={n.y} r="5.5" />
             <circle cx={n.x} cy={n.y} r="22" className="affiliate-network__ring" />
+            <circle cx={n.x} cy={n.y} r="16" className="affiliate-network__node-bg" />
+            <g transform={`translate(${n.x}, ${n.y}) scale(0.64) translate(-12, -12)`} className="affiliate-network__node-icon">
+              <NodeIcon name={n.key} />
+            </g>
             <text x={n.x} y={n.y + (n.y < RADIAL_CENTER.y ? -34 : 46)} textAnchor="middle">
               {n.label.toUpperCase()}
             </text>
@@ -122,8 +146,9 @@ export function AffiliateNetwork({ active }: { active: boolean }) {
         ))}
 
         <g className="affiliate-network__center">
-          <circle cx={FLOW_CENTER.x} cy={FLOW_CENTER.y} r="34" />
-          <text x={FLOW_CENTER.x} y={FLOW_CENTER.y + 5} textAnchor="middle">
+          <circle cx={FLOW_CENTER.x} cy={FLOW_CENTER.y} r="48" className="affiliate-network__center-pulse" />
+          <circle cx={FLOW_CENTER.x} cy={FLOW_CENTER.y} r="40" />
+          <text x={FLOW_CENTER.x} y={FLOW_CENTER.y + 6} textAnchor="middle">
             AIIT
           </text>
         </g>
@@ -134,8 +159,11 @@ export function AffiliateNetwork({ active }: { active: boolean }) {
             className="affiliate-network__node"
             style={{ transitionDelay: `${180 + i * 130}ms` }}
           >
-            <circle cx={n.x} cy={n.y} r="5.5" />
             <circle cx={n.x} cy={n.y} r="22" className="affiliate-network__ring" />
+            <circle cx={n.x} cy={n.y} r="16" className="affiliate-network__node-bg" />
+            <g transform={`translate(${n.x}, ${n.y}) scale(0.64) translate(-12, -12)`} className="affiliate-network__node-icon">
+              <NodeIcon name={n.key} />
+            </g>
             <text x={n.x} y={n.y + (n.y < FLOW_CENTER.y ? -34 : 46)} textAnchor="middle">
               {n.label.toUpperCase()}
             </text>

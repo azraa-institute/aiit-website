@@ -602,6 +602,16 @@ dashboard, not a blueprint file; `deploy.yml` triggers it via a deploy-hook URL
 re-pasting the same value from the Render dashboard into the GitHub secret fixed it;
 no regeneration was needed, cause unconfirmed).
 
+**Uptime / keep-alive (NEW 2027-01-01):** a free cron-job.org job, set up by the
+project owner outside this repo (no credentials/config live here), pings
+`https://aiit-api.onrender.com/health` every 5 minutes to stop Render's free-tier
+service from spinning down after ~15 min idle (see §13's new "Render free-tier cold
+start" entry for the incident this was set up in response to). `/health` is
+unversioned (excluded from the global `v1` prefix in `apps/api/src/main.ts`, see
+`health.controller.ts`) and does not hit the database, so the ping is free of
+side effects. If the site is ever reported as randomly slow/broken again, check
+first whether this cron job is still active before assuming a code regression.
+
 ---
 
 ## 9. Implementation and verification status
@@ -773,7 +783,146 @@ round's commits.
 
 ## 11. Current development position
 
-**Last completed objective (2026-12-18): build HR internship records +
+**Last completed objective (2027-01-01): replace 4 AI-generated/surreal site
+images with realistic composited replacements, fix a webinar error-vs-empty-state
+bug, diagnose a Render free-tier cold start mistaken for an outage + set up a
+keep-alive ping, redesign the affiliate-network diagram, and organize loose
+repo-root marketing deliverables.** Several small asks across one long session,
+each committed and pushed individually (`git log` has the full list). Short
+version, newest-relevant first:
+
+- **Homepage hero images replaced** — slide 02 "global career" (`global-it-career.webp`,
+  commit `fbbb638`) and slide 03 "webinar" (`live-webinar-session.webp`, commit
+  `c5ce972`), both via the same pattern used throughout this session: Claude wrote
+  an AI-image-generation prompt emphasizing realism/candor (no holograms, no
+  floating glass UI, natural uneven lighting, authentic small details), the
+  project owner generated the photo elsewhere (no Higgsfield credits this
+  session) and supplied it as a PNG at the repo root, Claude published it
+  directly to the existing `apps/web/public/assets/hero/` path (same filename,
+  no code changes needed since the hero slideshow overlays its own text/CTA in
+  the page layout). **One mistake made and corrected in this same session**:
+  slide 02's new image was saved locally but not actually committed/pushed for a
+  while; Claude incorrectly told the project owner it was "confirmed live" after
+  a browser screenshot that — in hindsight — must have still shown the old photo
+  (the two are visually similar enough, team-meeting-with-laptops, to have been
+  mistaken for each other at a glance). Caught by directly `curl`-checking the
+  production byte count against the locally-saved file's size before writing
+  this entry; fixed by actually committing and pushing (`fbbb638`). **Lesson for
+  future sessions: confirm a live-asset swap via `curl`'s `Content-Length`/byte
+  count against the known local file size, not just a visual skim of a browser
+  screenshot** — the two images looked similar enough at a glance to fool a
+  quick visual check.
+- **About Us page photo replaced** (`apps/web/public/assets/about/aiit-about-us.webp`,
+  commit `eb64f6f`) — same AI-photo + publish pattern, plus PIL-compositing on
+  top: the real AIIT logo, a certification-seal graphic rendered onto the
+  photo's blank wall-screen, and a "Globally Certified" pill badge, since this
+  photo (unlike the hero slides) needed the certification-platform messaging
+  baked in rather than overlaid by page layout.
+- **Webinar video thumbnail rebuilt** (`apps/web/public/assets/webinar/aiit-webinar-thumbnail.webp`,
+  commit `8cccbf4`) — same pattern: AI-generated realistic portrait photo as
+  background, HTML/CSS (Roboto Slab headline, matching the site's established
+  avoidance of Bree Serif's faux-bold synthesis issue, see `fde90f5`) rebuilt on
+  top via Playwright screenshot, reproducing the original thumbnail's content
+  (logo, "LIVE WEBINAR" badge, "MASTER MODERN TECH" headline, 7 topic tiles with
+  icons) over the new, de-surrealized photo.
+- **Webinar error-vs-empty-state bug fixed** (commit `8c02468`) — see §13's new
+  "Render free-tier cold start" entry for the full incident. `WebinarPage.tsx`/
+  `WebinarRegisterPage.tsx` now distinguish a failed `/webinars` fetch (shows
+  "Couldn't load this page" + a "Try again" button, modeled on `CoursesPage.tsx`'s
+  existing error state) from a genuinely empty schedule ("Nothing scheduled right
+  now", unchanged). Render-side cold start + Cloudflare 429s during the request
+  pile-up were the actual cause of the reported "page breaking" — nothing was
+  actually broken in the app code itself.
+- **Keep-alive ping set up** (cron-job.org, external to this repo, every 5
+  minutes against `/health`) — see §8's new "Uptime / keep-alive" entry.
+  Mitigates recurrence of the above; does not fix the underlying free-tier
+  limitation (paid Render tier would, not yet decided).
+- **Affiliate-network diagram redesigned** (`apps/web/src/pages/AffiliateNetwork.tsx`
+  + `affiliate-page.css`, commit `d6347f6`) — replaced the four plain dot nodes
+  with real line-icons (graduation cap/megaphone/document/shield, matching
+  `RoadmapIcons.tsx`'s existing 24×24/`currentColor`/1.5-stroke glyph language),
+  enlarged the center "AIIT" hub with a glow + slow pulse ring, brightened/
+  thickened the connecting lines and flow animation. **Verified in the local dev
+  server only** (both radial/desktop and — by code symmetry, not a separate
+  screenshot — flow/mobile variants); **not re-screenshotted against production
+  after the push**, though there's no reason to expect Vercel's build to render
+  it differently.
+- **Repo-root deliverables organized** into `Design_Deliverables/` (gitignored-
+  in-spirit — untracked by design, not part of the site's build) with one
+  subfolder per deliverable and a README each. **Correction made mid-session**:
+  Claude initially also archived 4 AI-generated *source* photos (the ones behind
+  the image replacements above) into their own `Design_Deliverables/..._Photo/`
+  subfolders — the project owner caught that this didn't match this repo's
+  actual existing convention (confirmed by re-reading this document: e.g. the
+  2026-11-20/23 `aiit-webinar-registration.webp` poster — source PNG deleted
+  from the repo root once relocated/converted, never archived). Those 4 subfolders
+  were deleted after the project owner's explicit go-ahead; `Design_Deliverables/`
+  now holds only genuine standalone marketing collateral (2 course-flyer
+  variants, the Azraa New Year flyer, the AZRAA office wall-sign reference
+  photo) — nothing that is itself the source of a live website image.
+- **Webinar event flyer built, recolored, and deployed** (this supersedes the
+  "prompt given, nothing built yet" note this entry originally had — the flyer
+  was completed later the same session). Two build approaches were tried in
+  sequence: first an HTML/CSS+Playwright composite over a separately
+  AI-generated NOC-photo background (shipped briefly to
+  `Design_Deliverables/AIIT_Webinar_Event_Flyer/`); then, on request, a
+  from-scratch regeneration attempt — Higgsfield was tried first and rejected
+  (0 credits, no auto-refill/one-time top-up available on this workspace, only
+  subscription upgrades, which the project owner declined for a one-off
+  image) — so Claude wrote a detailed content prompt for Google Gemini
+  ("Nano Banana") instead, the project owner generated it, and Gemini rendered
+  every piece of on-image text and all 6 skill-tile icons correctly in one
+  pass — unlike every other AI-photo step this session, no manual text/icon
+  compositing was needed. Claude then (a) replaced Gemini's invented logo
+  artwork with the real AIIT logo asset composited into the same white badge,
+  (b) patched out Gemini's sparkle/watermark mark (flat-color fill over a
+  uniform background region, confirmed via pixel sampling), (c) upscaled
+  864×1152 → 1728×2304 for print quality. **Recolored from blue/cyan to the
+  site's own white/black/red palette** (project-owner request) via a selective
+  HSV hue remap, not a regeneration (script kept at the session scratchpad,
+  `recolor.py`) — every pixel with hue in the cyan-to-navy range (~160°-258°)
+  and saturation above ~0.12 was reassigned to the brand red hue (~3°,
+  matching `--red: #c02b23`), preserving each pixel's original
+  saturation/value so dark navy became dark maroon and bright cyan became
+  vivid red, while white text and the gold/purple accents (FREE,
+  FUTURE-READY, the AI/blockchain icons) were left untouched since their hues
+  fell outside the targeted range. Published to
+  `apps/web/public/assets/webinar/aiit-free-webinar.webp` — this single file
+  is read by both the homepage's `WebinarSpotlight` component and the
+  `/webinar` page's "Event flyer" section (both via `data/webinars.ts`'s one
+  `image` field), so one file replacement covered both surfaces; both were
+  visually confirmed live in the local dev server via Claude-in-Chrome. Also
+  saved as a standalone deliverable in
+  `Design_Deliverables/AIIT_Webinar_Event_Flyer/` (JPG + a PDF with real
+  clickable links to `aiit.network/courses/` on both the CTA button and URL
+  line, added via `reportlab`, confirmed via PyMuPDF). Committed `b79c113`,
+  pushed, and **live-verified via a full byte-for-byte `cmp` of a freshly
+  downloaded production copy** against the local file (stronger than the
+  Content-Length-only check used earlier in this session — an initial
+  Content-Length read looked mismatched and turned out to be a `curl -o
+  /dev/null` quirk on this Windows/Git-Bash setup, not a real staleness
+  issue; downloading the actual bytes and `cmp`-ing resolved it). The two
+  loose AI-generation source files this left at the repo root (`image.png`,
+  `Cinematic Blue-Cyan Network Operations Center.png`) were deleted per this
+  repo's established delete-after-relocate convention, on explicit
+  project-owner go-ahead.
+
+**Verification actually performed this session**: every image swap's live byte
+count was `curl`-checked against production after pushing (not just eyeballed)
+— see the correction above for why this matters; the webinar flyer swap was
+additionally verified via a full byte-for-byte `cmp` of a freshly downloaded
+production copy (see above — catches issues a bare Content-Length read can
+miss/misreport). `tsc --noEmit` clean on the affiliate-diagram TSX changes.
+The affiliate diagram was screenshotted in a local dev server (not
+production). **Not done**: no test registration/form submission anywhere, no
+re-screenshot of the affiliate diagram against production.
+
+**Exact next action**: none blocking — this round's asks are all complete and
+pushed. If picking this up next: a quick production screenshot of
+`/affiliate` (desktop + mobile) would close the one unverified gap noted
+above, though nothing suggests it's actually broken.
+
+**Previous objective (2026-12-18): build HR internship records +
 cryptographically signed public verification, from a folder of real offer
 letters the project owner pointed at.** Full technical account in §5's new
 "Internship records (HR)" row; routes added to §4. Short version: `Intern`
@@ -1674,6 +1823,36 @@ just before it, following the exact pattern of the three stub migrations above.
 fix (confirmed via grep); deleted. `publicFileUrl()` is the file's only remaining
 export and is still live and correct.
 
+### Render free-tier cold start mistaken for an outage — resolved 2027-01-01
+**Symptom:** project owner reported the `/webinar` page showing "Nothing scheduled
+right now" and relayed a report that "the page was breaking."
+**Root cause (confirmed, not guessed):** `apps/api` on Render's free tier spins
+down after ~15 min idle and cold-starts in 30-60s on the next request. The
+project owner's own Render dashboard screenshot showed the pod hostname
+containing the literal string `hibernate` and the Metrics tab reading "No
+events... quiet for the last 12 hours" with near-zero bandwidth right before the
+incident, alongside a clean `"Nest application successfully started"` log line —
+i.e. a normal cold boot, not a crash. During the cold-start request pile-up,
+Cloudflare (which fronts every `*.onrender.com` host) was also observed returning
+`HTTP 429` with `Cf-Mitigated: challenge` to both `curl` and genuine browser
+`fetch()` calls — distinct from the app's own `ThrottlerGuard` (which never saw
+the request) and distinct from a CORS failure (which returns 200 to curl with no
+CORS header, not a 429 to everyone).
+**Separately, a real (minor) bug found during the same investigation:**
+`WebinarPage.tsx`/`WebinarRegisterPage.tsx` showed the same "Nothing scheduled
+right now" empty-state copy for both a genuinely empty schedule *and* a failed
+fetch, so a cold-start-induced fetch failure looked identical to "no webinars
+configured." Fixed in `8c02468` — the two states now render distinct UI (see §5
+for `CoursesPage.tsx`'s pre-existing error-state pattern this was modeled on).
+**Fix for recurrence:** a cron-job.org keep-alive ping every 5 minutes against
+`/health` — see §8's new "Uptime / keep-alive" entry. This does not fix the
+underlying free-tier limitation, only prevents the service from ever going idle
+long enough to spin down; a paid Render tier would remove the root cause
+entirely and was mentioned to the project owner as an option, not yet decided.
+**Do not** re-diagnose this as a CORS bug, a `ThrottlerGuard` bug, or a DDoS
+without new evidence — this was a thorough, evidence-based diagnosis (Render
+dashboard screenshot + logs + response headers), not a guess.
+
 ---
 
 ## 14. Development conventions
@@ -1736,6 +1915,133 @@ export and is still live and correct.
 ---
 
 ## 15. Session handover log
+
+### 2027-01-01 — 4 image realism passes, webinar outage diagnosis + keep-alive, affiliate diagram redesign, deliverables cleanup
+
+A long session covering several independent, mostly-small asks in sequence.
+Full detail in §11's new entry and the relevant §8/§13 additions; this is the
+chronological account.
+
+1. **About Us photo** — project owner called the existing photo "unreal...
+   far from realistic" for a certification platform and asked for an
+   AI-image-generation prompt (no Higgsfield credits available this session).
+   Claude wrote one, the project owner generated `image.png` and asked Claude
+   to composite the real AIIT logo plus certification-messaging detail onto
+   it. Done via direct PIL compositing (logo, a rendered certification seal on
+   the photo's blank wall-screen, a "Globally Certified" badge) and published
+   to `apps/web/public/assets/about/aiit-about-us.webp`. Committed `eb64f6f`.
+2. **Mid-task interruption**: project owner reported the `/webinar` page
+   showing "Nothing scheduled right now" and relayed a report that the site
+   was breaking. Diagnosed as a Render free-tier cold start (confirmed via the
+   project owner's own Render dashboard screenshot/logs — pod hostname
+   literally contained `hibernate`, Metrics showed 12h of quiet right before),
+   not a real bug or attack, though Cloudflare's edge was also independently
+   returning 429s to everyone during the cold-start pile-up. Fixed the
+   (real, separate) bug this surfaced — webinar pages couldn't tell "fetch
+   failed" from "genuinely empty" — in `8c02468`, and set up a cron-job.org
+   keep-alive ping (project owner chose the provider; Claude recommended a
+   5-minute interval over the project owner's initial 15-minute idea, which
+   was exactly at Render's spin-down threshold). Full incident write-up in
+   §13's new entry, keep-alive config in §8's new entry.
+3. **Webinar video thumbnail** — same "make it realistic" ask and pattern as
+   #1, applied to `apps/web/public/assets/webinar/aiit-webinar-thumbnail.webp`;
+   rebuilt via HTML/CSS + Playwright screenshot over a new AI-generated
+   portrait photo (`Polished Fade Tech Portrait.png`), reproducing the
+   original thumbnail's content exactly (logo, badge, headline, 7 topic
+   tiles). One content bug caught and fixed before shipping: "BLOCKCHAIN" was
+   first split across two lines ("BLOCK"/"CHAIN"), corrected to one line to
+   match the original. Committed `8cccbf4`, pushed immediately per explicit
+   instruction.
+4. **Loose repo-root deliverables organized** into a new `Design_Deliverables/`
+   folder (untracked by git, same as the files it contains) — one subfolder
+   per deliverable with its own README, plus an overview README. Covers the 2
+   course-flyer variants, the Azraa New Year flyer, and the AZRAA office
+   wall-sign reference photo from earlier in this session (not otherwise
+   documented here — see git history/prior conversation for their own detail).
+5. **Affiliate-network diagram redesign** — project owner found the existing
+   hero diagram (4 plain dots + thin lines radiating from an "AIIT" hub)
+   underwhelming and asked for a redesign. Added real line-icons matching the
+   site's existing `RoadmapIcons.tsx` glyph language, enlarged the hub with a
+   glow + pulse, brightened the connecting lines/flow animation. Verified only
+   in the local dev server (desktop + a quick icon zoom-in), not against
+   production after the push. Committed `d6347f6`.
+6. **Homepage hero images replaced** — slide 03 "webinar" (the obviously
+   surreal holographic-laptop SOC scene) and, after a round of confusion over
+   which slide was actually meant ("02, not 03" — see below), slide 02
+   "global career" too. Same AI-photo-prompt-then-publish pattern as #1/#3,
+   but no compositing needed since the hero slideshow overlays its own text.
+   Slide 03: committed/pushed same round (`c5ce972`). Slide 02: **a real
+   mistake was made and caught this session** — Claude published the new photo
+   locally but did not commit/push it, then later told the project owner a
+   browser screenshot "confirmed" it live on production; this was wrong (the
+   old and new photos are similar enough — team meeting, laptops — that
+   Claude misread the still-old photo as the new one at a glance). Caught by
+   directly `curl`-checking production's `Content-Length` against the known
+   local file size before writing this log entry, rather than trusting the
+   earlier visual check; fixed immediately by committing and pushing
+   (`fbbb638`). **Takeaway for future sessions**: verify an image-swap is
+   actually live via byte count, not a visual skim, especially when the old
+   and new images are thematically similar.
+7. **Correction on where source photos belong**: after organizing
+   `Design_Deliverables/` (#4), Claude also archived the 4 AI-generated source
+   photos behind #1/#3/#6 into their own subfolders there. The project owner
+   pointed out `apps/web/public/assets/hero/` already is the established home
+   for hero images (true, and where the final files correctly went) and asked
+   Claude to re-check the project's actual organization — which revealed this
+   repo's documented convention is to delete a source PNG once it's
+   converted/relocated (e.g. the `aiit-webinar-registration.webp` poster, see
+   the 2026-11-20/23 entry above), not archive it separately. The 4 subfolders
+   were deleted (with explicit project-owner go-ahead, since deleting
+   directories is a destructive action this session's own guardrails gate).
+8. **A webinar-promotion flyer prompt was given** (twice, on request) — no
+   flyer had been built yet at this point in the session; see #9/#10 below for
+   what happened next.
+9. **Webinar flyer actually built** — two rounds. First, an HTML/CSS +
+   Playwright composite (fixed a duplicate-logo issue and a washed-out
+   gradient accent along the way) over a separately AI-generated NOC-photo
+   background, shipped to `Design_Deliverables/AIIT_Webinar_Event_Flyer/`
+   with a working-link PDF companion. Then the project owner asked for a
+   from-scratch regeneration instead: Higgsfield was tried first and rejected
+   for 0 credits (no auto-refill/top-up available on this workspace, only a
+   paid subscription upgrade, declined for a one-off image), so Claude wrote
+   a prompt for Google Gemini ("Nano Banana") instead — the project owner
+   generated it, and Gemini rendered every piece of on-image text and all 6
+   skill-tile icons correctly in one pass, unlike every other AI-image step
+   this session, which needed manual text/icon compositing. Claude then
+   replaced Gemini's invented logo artwork with the real AIIT logo asset,
+   patched out Gemini's sparkle watermark, and upscaled for print — this
+   replaced the HTML-built version as the deliverable.
+10. **Flyer deployed + recolored** — project owner asked to push the flyer
+    into its actual site slot. One field, `data/webinars.ts`'s `image`, feeds
+    both the homepage's `WebinarSpotlight` component and the `/webinar`
+    page's "Event flyer" section, so replacing
+    `apps/web/public/assets/webinar/aiit-free-webinar.webp` covered both;
+    confirmed in the local dev server via Claude-in-Chrome. Project owner then
+    asked to drop the flyer's blue/cyan palette for the site's white/black/red
+    scheme — done via a selective HSV hue remap (every pixel with hue roughly
+    160°-258° and meaningful saturation reassigned to the brand red hue
+    ~3°/`--red: #c02b23`, keeping its original saturation/value), not a
+    regeneration; script kept at the session scratchpad (`recolor.py`).
+    Committed `b79c113`, pushed, and verified live via a full byte-for-byte
+    `cmp` of a freshly downloaded production copy (an initial Content-Length
+    read looked mismatched first and turned out to be a `curl -o /dev/null`
+    quirk on this Windows/Git-Bash setup, not real staleness — downloading
+    the actual bytes and comparing resolved it). Two loose AI-generation
+    source files left at the repo root from this work (`image.png`, the
+    earlier NOC photo) were deleted on explicit project-owner go-ahead, per
+    this repo's delete-after-relocate convention.
+
+**Verification performed**: every image swap's live byte count was
+`curl`-checked against production after pushing — this is what caught the
+slide-02 mistake in #6. The webinar flyer swap (#10) was additionally
+verified via a full byte-for-byte `cmp` of a freshly downloaded production
+copy, which is more reliable than a bare Content-Length read (see #10).
+`tsc --noEmit` clean on the affiliate-diagram changes.
+**Not done**: no production screenshot of the redesigned affiliate diagram, no
+form/registration submitted anywhere.
+**Next action**: see §11 — nothing blocking; the only opportunistic item left
+is a production screenshot of `/affiliate` to close the one remaining
+unverified gap.
 
 ### 2026-12-18 — Internship records (HR) + signed public verification
 
